@@ -1,5 +1,6 @@
 # Shared by make-keys.ps1 and sign.ps1. Nothing here sends anything anywhere: it only downloads from Google and GitHub.
 $ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'  # in PowerShell 5 the progress bar makes a big download take ten minutes
 $Folder = Join-Path $HOME 'NextAppsKeys'
 $Tools = Join-Path $Folder 'tools'
 
