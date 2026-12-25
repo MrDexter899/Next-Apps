@@ -49,6 +49,7 @@ System WebView, one process with its own storage per site (separate cookies, up 
 - Vault and Auth: always held for approval, with a change summary; build fails if INTERNET appears.
 - Sign job: separate, no upstream code, main branch only.
 - Publish: signed F-Droid index (index-v1.jar) on GitHub Pages; arm64 only. Neo Store does not check the signature of the newer index-v2, so it is neither published nor read.
+- A new version waits two days from the moment our own job first saw that exact commit. The owner can skip it for one app by name.
 - Third-party actions pinned by commit. Pre-releases ignored.
 - GitHub turns schedules off after 60 days without repo activity: the daily check turns itself on again.
 
@@ -66,6 +67,17 @@ Until real keys exist: throwaway keys, package id ending `.test`, "TEST" in the 
 
 ## Tests
 GitHub emulators, x86_64: install, open, main job, Arabic and English, update keeps data; widget pictures light and dark. The phone gets arm64, so a last check on the phone is always needed.
+
+## What an attacker could do
+| Attack | What stops it | What is left |
+|---|---|---|
+| The original publishes a bad version | two days of waiting; new permission, tracker, address or owner holds it; Vault, Auth and Keyboard always wait | bad code that uses only permissions and addresses the app already had |
+| Stolen GitHub login | Vault and Auth: the key is on the PC, which checks again for internet access and for the exact file | the other apps, Keyboard too, can get a bad update. The lock is a passkey on the account |
+| A bad file in the source or in a release | the store checks the signed index and each file's hash, Android checks the app's key | nothing gets installed; updates may stop |
+| A stranger's pull request or issue | no secret and no signing outside `main` | nothing |
+| A fake router with the same address | the saved password goes only to the same kind of router, never in the readable way | a copy of the same model that takes a hash |
+
+A scan of texts cannot find an address that somebody hides on purpose.
 
 ## Not proven yet
 - MiFi on the real router; Facebook login inside Next Web.

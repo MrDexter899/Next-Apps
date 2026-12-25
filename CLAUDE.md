@@ -20,7 +20,7 @@ The owner is not a developer: talk in plain Egyptian Arabic, short, and say why.
 - `python3 tools/icons.py && node tools/icons_png.js` redraws the icons. `tools/tracker_list.py` renews Next Web's list.
 
 ## How an update travels
-`check.yml` (daily) finds a version → `update.yml`: `app.yml` builds and tests → `decide.py` says go, hold or stop → owner's press if hold → `release.sh` signs → `keep.sh` writes it down → `publish.yml` renews the signed source.
+`check.yml` (daily) finds a version and lets it age two days → `update.yml`: `app.yml` builds and tests → `decide.py` says go, hold or stop → owner's press if hold → `release.sh` signs → `keep.sh` writes it down → `publish.yml` renews the signed source.
 
 ## Add an app
 1. `apps/<id>/app.json`: copy a similar one. Pin the full commit. Give the edits an exact text that occurs once.

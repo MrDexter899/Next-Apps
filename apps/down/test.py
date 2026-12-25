@@ -6,11 +6,8 @@ def main(d):
     import web
     url = web.serve(ROOT / "tests/media", 8098) + "/sample.mp4"
     d.grant("POST_NOTIFICATIONS")
-    d.sh(f"am start -W -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT '{url}' {d.package}")
-    time.sleep(15)
-    d.show()
-    d.shot("sheet")
-    d.tap(d.last("^Download$"))
+    # in the background, because its sheet with the choices crashes the emulator itself
+    d.sh(f"am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT '{url}' --es TYPE video --ez BACKGROUND true {d.package}")
     end = time.time() + 180
     while time.time() < end:
         found = d.sh("find /sdcard/Download /sdcard/Movies -name '*sample*' -size +20k", check=False).strip()
