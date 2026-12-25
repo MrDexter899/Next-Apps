@@ -47,7 +47,7 @@ def main(d):
     d.launch(); d.show()
     for _ in range(14):
         if not d.has("Setup: ", 3): break
-        d.tap("^Ignore$|^Next$|^Start")
+        d.tap("^Ignore$|^Next$|and start!$")
     d.show(); d.shot("first")
 
     d.sh(f"am start -W -a android.intent.action.VIEW -d 'fdroidrepo://10.0.2.2:{PORT}/fdroid/repo?fingerprint={mark}' {d.package}")
