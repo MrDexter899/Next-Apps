@@ -10,9 +10,9 @@ def keys(d):
 
 
 def field(d):
-    # the name of the phone: a plain field that keeps the keyboard open (the search of the settings closes it)
-    d.sh("am start -W -a android.settings.DEVICE_INFO_SETTINGS")
-    d.tap("^Device name$")
+    # the address bar of the emulator's bare browser: a plain field that keeps the keyboard open
+    d.sh("am start -W -n org.chromium.webview_shell/.WebViewBrowserActivity")
+    d.tap([n for n in d.nodes() if n.get("class", "").endswith("EditText")][0])
     time.sleep(3)
 
 
