@@ -7,6 +7,7 @@
     <string name="waiting">ثانية واحدة\u2026</string>
     <string name="no_wifi">وصّل الموبايل بواي فاي الراوتر الأول.</string>
     <string name="wrong_password">الراوتر رفض الباسورد. بعد كام محاولة غلط ممكن يقفل نفسه كام دقيقة.</string>
+    <string name="other_router">عشان الأمان الباسورد المحفوظ متبعتش: ده نوع راوتر تاني، أو راوتر بياخد الباسورد مكشوف. لو دي شبكتك انت، اكتب الباسورد.</string>
     <string name="unknown">ده مش راوتر التطبيق يعرفه (TP-Link M7xxx أو Huawei بصفحة HiLink).</string>
     <string name="not_local">العنوان ده مش جوه شبكتك.</string>
     <string name="failed">الراوتر مردش. (%1$s)</string>

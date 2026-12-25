@@ -181,6 +181,23 @@ class RouterTest {
         listOf("8.8.8.8", "example.com", "192.168.0.1.example.com", "192.168.0.1@example.com", "172.32.0.1", "127.0.0.1", "192.168.0.999", "192.168.0.1/x").forEach { assertFalse(it, Link.isLocal(it)) }
     }
 
+    /** Bug: a Wi-Fi at the same address could ask for the saved password in the readable way, and got it. */
+    @Test fun theSavedPasswordStaysWithItsOwnKindOfRouter() {
+        val sent = mutableListOf<String>()
+        serve { x ->
+            sent += x.path
+            x.say(if (x.path == "/") "<meta name=\"csrf_token\" content=\"t\"/>" else "<response><password_type>0</password_type></response>")
+        }
+        for (known in listOf("huawei-scram", "tplink", Router.READABLE)) assertThrows(OtherRouter::class.java) { Router.find(link()).login("right", known) }
+        assertTrue(sent.none { it.contains("login") && !it.contains("state") })
+    }
+
+    /** Bug: after the router closed the session, the page came back empty and no new login was made. */
+    @Test fun aClosedSessionIsNoticed() {
+        serve { x -> x.say(if (x.path == "/") "<meta name=\"csrf_token\" content=\"t\"/>" else if ("state-login" in x.path) "<response><State>-1</State></response>" else "<error><code>125002</code></error>") }
+        assertThrows(Exception::class.java) { Router.find(link()).info() }
+    }
+
     @Test fun aRedirectIsNotFollowed() {
         serve { x -> x.code = 302; x.reply["Location"] = "http://example.com/" }
         assertThrows(UnknownRouter::class.java) { Router.find(link()) }

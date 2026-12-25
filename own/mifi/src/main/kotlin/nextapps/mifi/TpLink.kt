@@ -32,7 +32,10 @@ class TpLink private constructor(private val link: Link, private val challenge: 
     private var aesIv = ""
     private val encrypted = challenge.has("rsaMod")
 
-    override fun login(password: String) {
+    override val kind = if (encrypted) "tplink-encrypted" else "tplink"
+
+    override fun login(password: String, known: String?) {
+        check(known)
         val body = JSONObject().put("module", "authenticator").put("action", 1)
             .put("digest", md5("$password:${challenge.getString("nonce")}"))
         val answer = if (encrypted) {
@@ -50,6 +53,8 @@ class TpLink private constructor(private val link: Link, private val challenge: 
 
     override fun info(): Info {
         val status = ask("status", 0)
+        // a closed session answers without any of these: then the app logs in again
+        if (!status.has("deviceInfo") && !status.has("wan")) throw RouterError("no answer to status")
         val wan = status.optJSONObject("wan") ?: JSONObject()
         val battery = status.optJSONObject("battery")
         return Info(

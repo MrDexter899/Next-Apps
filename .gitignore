@@ -14,3 +14,4 @@ local.properties
 *.dex
 __pycache__/
 work/
+seen.json

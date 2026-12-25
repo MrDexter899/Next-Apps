@@ -7,6 +7,7 @@
     <string name="waiting">One moment\u2026</string>
     <string name="no_wifi">Connect the phone to the router\'s Wi-Fi first.</string>
     <string name="wrong_password">The router refused the password. After a few wrong tries it may lock itself for some minutes.</string>
+    <string name="other_router">For your safety the saved password was not sent: this is another kind of router, or one that takes passwords in the open. If this is your own Wi-Fi, type the password.</string>
     <string name="unknown">This does not look like a router the app knows (TP-Link M7xxx or Huawei with the HiLink page).</string>
     <string name="not_local">This is not an address inside your own network.</string>
     <string name="failed">The router did not answer. (%1$s)</string>

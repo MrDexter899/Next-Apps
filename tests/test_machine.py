@@ -40,6 +40,67 @@ class Judge(unittest.TestCase):
     def test_without_github_there_is_no_approval(self): self.assertFalse(decide.protected())
 
 
+def tree(*lines):
+    return "E: manifest (line=1)\n" + "\n".join(lines)
+
+
+A = "    A: http://schemas.android.com/apk/res/android:"
+
+
+class Manifest(unittest.TestCase):
+    """The lines are what aapt2 really prints for made-up apps."""
+    def test_plain(self):
+        got = report.manifest(tree("  E: uses-permission (line=2)", A + 'name(0x01010003)="android.permission.CAMERA" (Raw: "android.permission.CAMERA")',
+                                   "  E: application (line=3)", A + "debuggable(0x0101000f)=false", "  E: service (line=4)",
+                                   A + 'permission(0x01010006)="android.permission.BIND_ACCESSIBILITY_SERVICE" (Raw: "x")',
+                                   A + 'authorities(0x01010018)="a.b;c.d" (Raw: "a.b;c.d")'))
+        self.assertEqual(got, (["android.permission.CAMERA"], ["android.permission.BIND_ACCESSIBILITY_SERVICE"], ["a.b", "c.d"], False, []))
+
+    def test_hidden_permission_stops(self):  # Android reads this tag, the usual summary does not show it
+        perms, _, _, _, odd = report.manifest(tree("  E: uses-permission-sdk-m (line=1)", A + 'name(0x01010003)="android.permission.INTERNET" (Raw: "x")'))
+        self.assertIn("android.permission.INTERNET", perms); self.assertTrue(odd)
+        self.assertEqual(judge(odd=odd)[0], "stop")
+
+    def test_references_do_not_hide_anything(self):
+        self.assertTrue(report.manifest(tree("  E: application (line=1)", A + "debuggable(0x0101000f)=@0x7f010000"))[3])
+        self.assertTrue(report.manifest(tree("  E: service (line=1)", A + "permission(0x01010006)=@0x7f020000"))[4])
+        self.assertTrue(report.manifest(tree("  E: uses-permission (line=1)", A + "name(0x01010003)=@0x7f020000"))[4])
+        self.assertTrue(report.manifest(tree("  E: application (line=1)", A + "(0x0101000f)=true"))[3])
+
+
+class Waiting(unittest.TestCase):
+    UP = {"version": "1.0"}
+    FOUND = [((1, 2), "1.2", "c" * 40), ((1, 1), "1.1", "b" * 40), ((1, 0), "1.0", "a" * 40)]
+    DAY = 86400
+
+    def test_a_new_version_waits_two_days_from_when_we_saw_it(self):
+        seen = {}
+        self.assertIsNone(check_updates.ripe("x", self.UP, self.FOUND, seen, 0))
+        self.assertIsNone(check_updates.ripe("x", self.UP, self.FOUND, seen, self.DAY))
+        self.assertEqual(check_updates.ripe("x", self.UP, self.FOUND, seen, 2 * self.DAY - 60), ("1.2", "c" * 40))
+
+    def test_a_newer_one_does_not_hold_back_the_older_one(self):
+        seen = {f"x 1.1 {'b' * 40}": 0}
+        self.assertEqual(check_updates.ripe("x", self.UP, self.FOUND, seen, 2 * self.DAY), ("1.1", "b" * 40))
+
+    def test_a_moved_tag_starts_again(self):
+        seen = {f"x 1.2 {'d' * 40}": 0}
+        self.assertIsNone(check_updates.ripe("x", self.UP, self.FOUND[:1], seen, 9 * self.DAY))
+
+
+class Issues(unittest.TestCase):
+    def issue(self, mark, days):
+        import time
+        return {"body": f"x <!-- {mark} -->", "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - days * 86400))}
+
+    def test_how_long_an_answer_counts(self):
+        self.assertTrue(tell.fresh(self.issue("stop v1", 1), "stop", "v1"))
+        self.assertFalse(tell.fresh(self.issue("stop v1", 8), "stop", "v1"))   # bad luck is tried again
+        self.assertTrue(tell.fresh(self.issue("hold v1", 20), "hold", "v1"))
+        self.assertFalse(tell.fresh(self.issue("hold v1", 31), "hold", "v1"))  # GitHub dropped it by now
+        self.assertFalse(tell.fresh(self.issue("stop v1", 1), "hold", "v1"))
+
+
 class Owner(unittest.TestCase):
     UP = {"repo": "a/b"}
     def info(self, **k): return {"full_name": "a/b", "owner": {"id": 1}, "archived": False} | k
@@ -100,6 +161,15 @@ class Repo(unittest.TestCase):
         text = (ROOT / ".github/workflows/app.yml").read_text()
         self.assertNotIn("secrets", text); self.assertIn("permissions: { contents: read }", text)
         self.assertNotIn("secrets: inherit", (ROOT / ".github/workflows/update.yml").read_text())
+
+    def test_old_android_versions_do_not_break_the_signature_check(self):
+        for f in ("tools/release.sh", "tools/collect.sh", "tools/source.py", "pc/sign.ps1"):
+            text = (ROOT / f).read_text()
+            self.assertEqual(text.count("print-certs"), text.count("min-sdk-version"), f)
+
+    def test_nothing_starts_before_the_store_is_open(self):
+        update = (ROOT / ".github/workflows/update.yml").read_text()
+        self.assertEqual(update.count("vars.NEXT_STORE_OPEN == 'yes'"), 2)
 
     def test_actions_are_pinned_by_commit(self):
         import re

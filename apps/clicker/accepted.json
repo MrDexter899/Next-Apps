@@ -1,0 +1,22 @@
+{
+ "permissions": [
+  "android.permission.FOREGROUND_SERVICE",
+  "android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION",
+  "android.permission.INTERNET",
+  "android.permission.POST_NOTIFICATIONS",
+  "android.permission.SYSTEM_ALERT_WINDOW",
+  "android.permission.WAKE_LOCK",
+  "nextapps.clicker.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+ ],
+ "services": [
+  "android.permission.BIND_ACCESSIBILITY_SERVICE",
+  "android.permission.BIND_QUICK_SETTINGS_TILE"
+ ],
+ "hosts": [
+  "android.googlesource.com",
+  "dontkillmyapp.com",
+  "github.com",
+  "kotl.in",
+  "protobuf.dev"
+ ]
+}

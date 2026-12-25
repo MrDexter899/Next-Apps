@@ -5,7 +5,7 @@ def main(d):
     """Makes a simple scenario and starts it: its buttons must float over the other apps."""
     d.grant("POST_NOTIFICATIONS")
     d.sh(f"appops set {d.package} SYSTEM_ALERT_WINDOW allow")
-    names = d.sh(f"cmd package query-services --brief -a android.accessibilityservice.AccessibilityService {d.package}", check=False).split()
+    names = d.sh(f"cmd package query-services --brief --components -a android.accessibilityservice.AccessibilityService {d.package}", check=False).split()
     d.sh(f"settings put secure enabled_accessibility_services {names[-1]}; settings put secure accessibility_enabled 1")
     time.sleep(3)
     d.launch()
@@ -17,11 +17,16 @@ def main(d):
     d.tap("button_save|^Save$|^Create$")
     time.sleep(2)
     d.show()
-    if not d.has("btn_play"):
-        d.tap("button_start|^Start$")
-    d.find("btn_play", wait=20)
+    # reading the screen pauses every accessibility service, this one too, so from here on only pictures and window lists
+    start = d.find("button_start|^Start$")
+    time.sleep(6)
+    d.tap(start)
+    time.sleep(8)
     d.shot("floating-buttons")
-    d.show()
+    windows = [l.strip() for l in d.sh("dumpsys window windows").splitlines() if "Window #" in l and d.package in l or "ty=ACCESSIBILITY_OVERLAY" in l]
+    print("  windows:", windows)
+    if not any("ACCESSIBILITY_OVERLAY" in w for w in windows):
+        raise AssertionError("the floating buttons did not appear")
 
 
 def kept(d):

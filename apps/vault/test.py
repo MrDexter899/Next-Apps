@@ -4,8 +4,11 @@ NAME = "example.kdbx"
 
 
 def unlock(d):
-    d.fill(0, "example-password")
-    d.show(); d.shot("password")
+    for _ in range(5):  # hints of a first start may take the first taps
+        d.fill(0, "example-password")
+        field = [n for n in d.nodes() if n.get("class", "").endswith("EditText")][0]
+        print("  password field:", len(field["text"]), "letters")
+        if len(field["text"]) == len("example-password"): break
     d.tap("activity_password_open_button")
     d.find("^Example entry$", wait=60)
 

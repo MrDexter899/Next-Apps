@@ -75,18 +75,51 @@ def scan(apk):
     return classes, {h for h in hosts if not NOT_CONTACTED.search(h)}
 
 
+NAME, PERMISSION, READ, WRITE, DEBUGGABLE, AUTHORITIES = "01010003", "01010006", "01010007", "01010008", "0101000f", "01010018"
+
+
+def manifest(tree):
+    """Reads the manifest the way Android does: by tag and by the number of each attribute, never by a tool's summary.
+
+    Returns (permissions, special access, authorities, debuggable, odd). Odd things have no honest reason, so they stop the app."""
+    elements, odd = [], []
+    for line in tree.splitlines():
+        if m := re.match(r"\s*E: (\S+)", line):
+            elements.append((m[1].split(":")[-1], {}))
+        elif elements and (m := re.match(r"\s*A: [^\s=]*\(0x([0-9a-f]{8})\)=(.*)", line)):
+            quoted = re.match(r'"(.*?)"(?: \(Raw:|$)', m[2])
+            elements[-1][1].setdefault(m[1], quoted[1] if quoted else "=" + m[2].split(" ")[0])
+    permissions, services, authorities, debuggable = set(), set(), set(), False
+    for tag, values in elements:
+        if tag.startswith("uses-permission"):
+            name = values.get(NAME, "=")
+            if tag not in ("uses-permission", "uses-permission-sdk-23"):
+                odd.append(f"a permission in a tag that hides it ({tag} {name})")
+            if name.startswith("="):
+                odd.append("a permission without a readable name")
+            permissions.add(name)
+        if values.get(DEBUGGABLE, "=false") != "=false":
+            debuggable = True
+        for key in (PERMISSION, READ, WRITE):
+            guard = values.get(key, "")
+            if guard.startswith("="):
+                odd.append(f"a hidden guard on a {tag}")
+            if key == PERMISSION and guard.startswith("android.permission.BIND_"):
+                services.add(guard)
+        authorities.update(a for a in values.get(AUTHORITIES, "").split(";") if a and not a.startswith("="))
+    return sorted(permissions), sorted(services), sorted(authorities), debuggable, sorted(set(odd))
+
+
 def badging(apk):
     text = subprocess.check_output([aapt2(), "dump", "badging", str(apk)], text=True, errors="replace")
-    pkg = re.search(r"package: name='([^']+)' versionCode='(\d+)' versionName='([^']*)'", text)
-    perms = sorted(set(re.findall(r"^uses-permission(?:-sdk-23)?: name='([^']+)'", text, re.M)))
+    pkg = re.match(r"package: name='([^']+)' versionCode='(\d+)' versionName='([^']*)'", text)
     label = re.search(r"application-label:'([^']*)'", text)
     abis = re.search(r"native-code: (.*)", text)
     tree = subprocess.check_output([aapt2(), "dump", "xmltree", "--file", "AndroidManifest.xml", str(apk)], text=True, errors="replace")
-    authorities = sorted(set(a for m in re.findall(r"android:authorities\([^)]*\)=\"([^\"]+)\"", tree) for a in m.split(";")))
-    services = sorted(set(re.findall(r"android:permission\([^)]*\)=\"(android\.permission\.BIND_[A-Z_]+)\"", tree)))
-    debuggable = bool(re.search(r"android:debuggable\([^)]*\)=true", tree))
+    perms, services, authorities, debuggable, odd = manifest(tree)
+    debuggable = debuggable or bool(re.search(r"^application-debuggable", text, re.M))
     return {"package": pkg[1], "versionCode": int(pkg[2]), "versionName": pkg[3], "label": label[1] if label else "",
-            "permissions": perms, "authorities": authorities, "services": services, "debuggable": debuggable,
+            "permissions": perms, "authorities": authorities, "services": services, "debuggable": debuggable, "odd": odd,
             "abis": re.findall(r"'([^']+)'", abis[1]) if abis else []}
 
 
@@ -112,6 +145,7 @@ def compare(cfg, rep, accepted):
                 broken.append(f"asks for {p}, which is never allowed in {cfg['name']}")
     if rep["trackers"]:
         broken.append("trackers found: " + ", ".join(rep["trackers"]))
+    broken += rep.get("odd", [])
     if rep["debuggable"]:
         broken.append("the app is debuggable")
     foreign = [a for a in rep["authorities"] if not a.startswith(cfg["package"]) and a not in cfg.get("sharedAuthorities", [])]

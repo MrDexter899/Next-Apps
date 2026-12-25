@@ -18,9 +18,15 @@ jobs:
       - name: GitHub stops daily jobs after 60 quiet days, unless they are switched on again
         run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/check.yml/enable"
       - name: Look
+        if: vars.NEXT_STORE_OPEN == 'yes'
         env: { ONLY: "${{ inputs.only }}" }
         run: python3 tools/check_updates.py > todo.json && cat todo.json
+      - name: Remember when each version was first seen
+        if: vars.NEXT_STORE_OPEN == 'yes'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: seen, path: seen.json, retention-days: 90 }
       - name: Start one run for each find
+        if: vars.NEXT_STORE_OPEN == 'yes'
         run: |
           jq -c '.[]' todo.json | while read -r one; do
             jq -n --argjson i "$one" '{ref: "main", inputs: $i}' | gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/update.yml/dispatches" --input -

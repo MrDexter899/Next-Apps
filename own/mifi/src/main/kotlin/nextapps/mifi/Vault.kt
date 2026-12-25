@@ -16,10 +16,12 @@ class Vault(context: Context) {
 
     val address: String? get() = prefs.getString("address", null)
 
-    fun save(address: String, password: String) {
+    val kind: String? get() = prefs.getString("kind", null)
+
+    fun save(address: String, password: String, kind: String) {
         val cipher = Cipher.getInstance(KIND).apply { init(Cipher.ENCRYPT_MODE, key()) }
         val sealed = cipher.iv + cipher.doFinal(password.toByteArray())
-        prefs.edit().putString("address", address).putString("password", Base64.getEncoder().encodeToString(sealed)).apply()
+        prefs.edit().putString("address", address).putString("kind", kind).putString("password", Base64.getEncoder().encodeToString(sealed)).apply()
     }
 
     fun password(): String? = runCatching {

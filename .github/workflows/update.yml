@@ -7,16 +7,23 @@ on:
       tag: { description: "Tag in the original project, or empty", required: false, default: "" }
       commit: { description: "Full commit id of that tag, or empty", required: false, default: "" }
 permissions: { contents: read }
-concurrency: { group: "update-${{ inputs.app }}", cancel-in-progress: true }
 env: { APP: "${{ inputs.app }}", TAG: "${{ inputs.tag }}", COMMIT: "${{ inputs.commit }}" }
 jobs:
   start:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && vars.NEXT_STORE_OPEN == 'yes'
     runs-on: ubuntu-latest
+    permissions: { contents: read, actions: write }
     outputs: { java: "${{ steps.j.outputs.java }}" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
+      - name: A newer build takes the place of one that still waits for a press
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/update.yml/runs?status=waiting&per_page=100" --jq '.workflow_runs[] | [.id, .display_title] | @tsv' |
+          while IFS=$'\t' read -r id title; do
+            case "$title" in "$APP "*) gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$id/cancel" ;; esac
+          done
       - id: j
         run: python3 -c 'import os,sys; sys.path.insert(0,"tools"); import prepare; print("java="+prepare.load(os.environ["APP"]).get("java","21"))' >> "$GITHUB_OUTPUT"
   # These two run other people's code. They have no key and may only read.
@@ -29,21 +36,23 @@ jobs:
     uses: ./.github/workflows/app.yml
     with: { app: "${{ inputs.app }}", java: "${{ needs.start.outputs.java }}", channel: release, tag: "${{ inputs.tag }}", commit: "${{ inputs.commit }}", strict: false }
   decide:
-    needs: [test, build]
-    if: "!cancelled() && github.ref == 'refs/heads/main'"
+    needs: [start, test, build]
+    if: "!cancelled() && needs.start.result == 'success' && github.ref == 'refs/heads/main'"
     runs-on: ubuntu-latest
     permissions: { contents: read, issues: write, actions: read }
-    outputs: { verdict: "${{ steps.d.outputs.verdict }}", sha: "${{ steps.d.outputs.sha }}", key: "${{ steps.d.outputs.key }}" }
+    outputs: { verdict: "${{ steps.d.outputs.verdict }}", sha: "${{ steps.d.outputs.sha }}", checked: "${{ steps.d.outputs.checked }}", key: "${{ steps.d.outputs.key }}" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true  # no file at all is an answer too: decide.py tells the owner
         with: { name: "${{ inputs.app }}-release", path: work }
       - id: d
+        shell: bash  # with pipefail, so that a crash is not taken for an answer
         env: { GH_TOKEN: "${{ github.token }}", TEST: "${{ needs.test.result }}" }
-        run: tools/decide.py "$APP" --work work --test "$TEST" --tag "$TAG" --commit "$COMMIT" | tee -a "$GITHUB_STEP_SUMMARY"
+        run: mkdir -p work && tools/decide.py "$APP" --work work --test "$TEST" --tag "$TAG" --commit "$COMMIT" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: steps.d.outputs.verdict != 'stop'
+        if: steps.d.outputs.verdict == 'go' || steps.d.outputs.verdict == 'hold'
         with: { name: checked, path: work/checked.json, retention-days: 60 }
   approve:
     needs: decide
@@ -59,8 +68,9 @@ jobs:
       (needs.decide.outputs.verdict == 'go' || (needs.decide.outputs.verdict == 'hold' && needs.approve.result == 'success'))
     runs-on: ubuntu-latest
     environment: release
+    concurrency: { group: "release-${{ inputs.app }}", cancel-in-progress: false }
     permissions: { contents: write, issues: write, actions: write }
-    env: { GH_TOKEN: "${{ github.token }}", SHA: "${{ needs.decide.outputs.sha }}", KEY: "${{ needs.decide.outputs.key }}" }
+    env: { GH_TOKEN: "${{ github.token }}", SHA: "${{ needs.decide.outputs.sha }}", KEY: "${{ needs.decide.outputs.key }}", CHECKED: "${{ needs.decide.outputs.checked }}" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { ref: main }
@@ -70,7 +80,7 @@ jobs:
         with: { name: checked, path: checked }
       - name: Sign exactly the file that was checked
         env: { KEYSTORE: "${{ secrets.FAMILY_KEYSTORE }}", KEY_PASSWORD: "${{ secrets.FAMILY_PASSWORD }}" }
-        run: tools/release.sh "$APP" work/app-unsigned.apk "$SHA" "$KEY" out
+        run: echo "$CHECKED  checked/checked.json" | sha256sum -c - && tools/release.sh "$APP" work/app-unsigned.apk "$SHA" "$KEY" out
       - name: Write it down and keep the file
         run: tools/keep.sh "$APP" "$KEY" checked/checked.json out
       - name: Vault and Auth are signed on the owner's PC

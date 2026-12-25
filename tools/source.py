@@ -13,7 +13,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 def signer(apk):
     """The certificate that signed the APK, as (sha256, the odd md5 that F-Droid uses)."""
     tool = pathlib.Path(report.aapt2()).with_name("apksigner")
-    text = subprocess.check_output([str(tool), "verify", "--print-certs-pem", str(apk)], text=True)
+    text = subprocess.check_output([str(tool), "verify", "--min-sdk-version", "24", "--print-certs-pem", str(apk)], text=True)
     pems = re.findall(r"-----BEGIN CERTIFICATE-----(.*?)-----END CERTIFICATE-----", text, re.S)
     if len(set(pems)) != 1:
         raise SystemExit(f"{apk}: expected one signer")

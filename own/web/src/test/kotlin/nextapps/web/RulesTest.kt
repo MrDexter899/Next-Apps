@@ -38,4 +38,11 @@ class RulesTest {
         assertEquals("https://example.org/a?b=1", Rules.unwrap("https://l.facebook.com/l.php?u=https%3A%2F%2Fexample.org%2Fa%3Fb%3D1&h=x"))
         assertEquals("https://l.facebook.com/l.php?u=intent%3A%2F%2Fx", Rules.unwrap("https://l.facebook.com/l.php?u=intent%3A%2F%2Fx"))
     }
+
+    /** Bug: a form on a page could show another site under this site's name. */
+    @Test fun anotherSiteCannotFillTheBox() {
+        assertTrue(Rules.mayFill("example.com", "https", "m.example.com"))
+        assertFalse(Rules.mayFill("example.com", "https", "example.org"))
+        assertFalse(Rules.mayFill("example.com", "http", "example.com"))
+    }
 }

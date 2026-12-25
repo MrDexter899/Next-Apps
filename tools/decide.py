@@ -73,24 +73,26 @@ def main():
         rep = report.make(apk, None)
         sha = hashlib.sha256(apk.read_bytes()).hexdigest()
         verdict, why = judge(cfg, rep, read("accepted.json"), released, a.test)
-        (work / "checked.json").write_text(json.dumps({"versionName": rep["versionName"], "versionCode": rep["versionCode"], "unsigned": sha,
+        (work / "checked.json").write_text(json.dumps({"versionName": rep["versionName"], "versionCode": rep["versionCode"], "unsigned": sha, "change": check_updates.change(folder, cfg),
                                                        "accepted": {k: rep[k] for k in ("permissions", "services", "hosts")}}))
         print(report.markdown(cfg, rep, *report.compare(cfg, rep, read("accepted.json"))))
     run = f"https://github.com/{tell.REPO}/actions/runs/{os.environ.get('GITHUB_RUN_ID', '')}"
     if verdict == "hold" and tell.REPO and not protected():
-        verdict = "stop"
-        why.append("خطوة الموافقة مش متظبطة على GitHub (environment اسمه approval ومعاه اسمك)، فمش هكمل من غيرها")
+        verdict = "setup"  # not kept against this version: it is tried again after the setting is there
+        why = ["خطوة الموافقة مش متظبطة على GitHub (environment اسمه approval ومعاه اسمك)، فمش هكمل من غيرها"]
+        tell.problem(cfg, "setup", "\n".join(why), kind="setup")
     lines = "\n".join(f"- {w}" for w in why)
     if verdict == "stop":
         tell.problem(cfg, key, f"تحديث {tag} وقف. النسخة القديمة عندك شغالة زي ما هي.\n\nالسبب:\n{lines}\n\n[تفاصيل]({run})")
     elif verdict == "hold":
         tell.problem(cfg, key, f"تحديث {tag} جاهز ومستني ضغطة منك.\n\nليه مستني:\n{lines}\n\nاللي اتغير: {changes(up, commit)}\n\n"
                      f"لو موافق: افتح [الصفحة دي]({run})، اضغط **Review deployments**، علّم على **approval**، واضغط **Approve and deploy**. "
-                     "لو مش مطمن اضغط **Reject**، والقديمة هتفضل زي ما هي.", title="تحديث مستني موافقتك")
+                     "لو مش مطمن اضغط **Reject**، والقديمة هتفضل زي ما هي.", title="تحديث مستني موافقتك", kind="hold")
     print(f"{cfg['name']} {tag}: {verdict}\n{lines}")
     if "GITHUB_OUTPUT" in os.environ:
         with open(os.environ["GITHUB_OUTPUT"], "a") as f:
-            f.write(f"verdict={verdict}\nsha={sha}\nkey={cfg.get('key', 'family')}\n")
+            checked = hashlib.sha256((work / "checked.json").read_bytes()).hexdigest() if sha else ""
+            f.write(f"verdict={verdict}\nsha={sha}\nchecked={checked}\nkey={cfg.get('key', 'family')}\n")
 
 
 if __name__ == "__main__":

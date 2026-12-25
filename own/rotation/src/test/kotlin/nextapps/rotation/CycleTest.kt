@@ -45,6 +45,10 @@ class CycleTest {
 
     @Test fun onlyWorkNeverEnds() = assertEquals("WWWWW", word(start, 5, rotation = Rotation(0, 1, 0, 0)))
 
+    /** Bug: with no Report Day the next work day was shown a whole cycle late. */
+    @Test fun nextShiftWithoutAReportDay() =
+        assertEquals(day(8), Cycle.snapshot(Rotation(0, 4, 1, 3), start, emptyList(), start)!!.nextShift)
+
     @Test fun snapshotOfTheThirdWorkDay() {
         val s = Cycle.snapshot(r, start, emptyList(), day(3))!!
         assertEquals(listOf(Kind.WORK, 3, 2), listOf(s.kind, s.dayIndex, s.daysLeft))

@@ -27,6 +27,9 @@ object Rules {
         return a == b || FAMILY.any { a in it && b in it } || (AMAZON.matches(a) && AMAZON.matches(b))
     }
 
+    /** Only the site itself may fill the screen of its box. */
+    fun mayFill(site: String, scheme: String?, host: String) = scheme == "https" && belongs(site, host)
+
     /** Turns what was typed into "example.com/path", or null. */
     fun clean(typed: String): String? {
         val text = typed.trim().removePrefix("https://").removePrefix("http://").trimEnd('/')

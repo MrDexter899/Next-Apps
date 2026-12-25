@@ -22,7 +22,14 @@ def main(d):
     x1, y1, x2, y2 = map(int, keys(d).groups())
     w, h = x2 - x1, y2 - y1
 
+    def awake():
+        """The search page hides the keyboard when its results come."""
+        if "mInputShown=true" not in d.sh("dumpsys input_method"):
+            d.tap([n for n in d.nodes() if n.get("class", "").endswith("EditText")][0])
+            time.sleep(2)
+
     def press(x, y):
+        awake()
         d.sh(f"input tap {x1 + int(w * x)} {y1 + int(h * y)}")
         time.sleep(0.6)
 

@@ -3,7 +3,7 @@
 
 Prints one line of JSON: a list of {app, tag, commit}. Apps that need a person get an issue instead.
 """
-import json, os, pathlib, re, subprocess, sys, time, urllib.request
+import io, json, os, pathlib, re, subprocess, sys, time, urllib.request, zipfile
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import tell
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -14,8 +14,8 @@ def number(version):
     return tuple(int(x) for x in re.findall(r"\d+", version))
 
 
-def newest(up):
-    """The newest release tag, with the full id of the commit it points at."""
+def releases(up):
+    """All release tags, newest first, with the full id of the commit each one points at."""
     out = subprocess.check_output(["git", "ls-remote", "--tags", f"https://github.com/{up['repo']}.git"], text=True, timeout=120)
     tags = {}
     for line in out.splitlines():
@@ -28,7 +28,33 @@ def newest(up):
     found = [(number(m[1]), t, c) for t, c in tags.items() if (m := re.fullmatch(up["tagPattern"], t))]
     if not found:
         raise RuntimeError("no release tag found")
-    return max(found)
+    return sorted(found, reverse=True)
+
+
+def first_seen():
+    """When this job saw each version first. The dates inside a project are written by whoever made the commit, so they prove nothing.
+
+    The list lives in the file that the last run of this same job kept. Without it the waiting only starts again."""
+    if not tell.REPO:
+        return {}
+    for a in tell.gh(f"repos/{tell.REPO}/actions/artifacts?name=seen&per_page=30")["artifacts"]:
+        run = tell.gh(f"repos/{tell.REPO}/actions/runs/{a['workflow_run']['id']}")
+        if not a["expired"] and run["path"].split("@")[0] == ".github/workflows/check.yml" and run["head_branch"] == "main":
+            data = subprocess.run(["gh", "api", f"repos/{tell.REPO}/actions/artifacts/{a['id']}/zip"], capture_output=True, check=True).stdout
+            return json.loads(zipfile.ZipFile(io.BytesIO(data)).read("seen.json"))
+    return {}
+
+
+def ripe(app, up, found, seen, now):
+    """The newest version above ours that has been in the open long enough, and marks the others as seen."""
+    best = None
+    for version, tag, commit in found:
+        if version > number(up["version"]):
+            since = seen.setdefault(f"{app} {tag} {commit}", now)
+            # a little less than two days, because the daily job never starts at the same minute
+            if best is None and now - since >= WAIT_DAYS * 86400 - 7200:
+                best = tag, commit
+    return best
 
 
 def api(path):
@@ -50,6 +76,9 @@ def owner_problem(up, known, info):
 
 def main():
     only, todo = os.environ.get("ONLY", "").strip(), []
+    try: seen = first_seen()
+    except Exception as e:
+        seen = {}; print(f"the list of seen versions could not be read, so the waiting starts again: {e}", file=sys.stderr)
     for file in sorted((ROOT / "apps").glob("*/app.json")):
         cfg = json.loads(file.read_text())
         if only and cfg["id"] != only:
@@ -64,13 +93,16 @@ def main():
                 if problem:
                     tell.problem(cfg, "owner", problem + ". وقفت تحديثاته لحد ما تقرر. النسخة اللي عندك شغالة زي ما هي.")
                     continue
-                version, tag, commit = newest(up)
+                found = releases(up)
+                version, tag, commit = found[0]
                 if version > number(up["version"]):
-                    age = time.time() - time.mktime(time.strptime(api(f"repos/{up['repo']}/commits/{commit}")["commit"]["committer"]["date"], "%Y-%m-%dT%H:%M:%SZ"))
-                    if age < WAIT_DAYS * 86400 and not only:
-                        print(f"{cfg['name']}: {tag} is too fresh, waiting", file=sys.stderr)
+                    # the owner asked for this app by name: no waiting
+                    ready = (tag, commit) if only else ripe(cfg["id"], up, found, seen, time.time())
+                    ripe(cfg["id"], up, found, seen, time.time())
+                    if ready:
+                        want.update(tag=ready[0], commit=ready[1])
                     else:
-                        want.update(tag=tag, commit=commit)
+                        print(f"{cfg['name']}: {tag} is too fresh, waiting", file=sys.stderr)
                 elif commit != up["commit"] and tag == up["tag"]:
                     tell.problem(cfg, "moved-" + commit[:12], f"نفس رقم النسخة {tag} بقى بيشاور على كود تاني في المشروع الأصلي. ده مش طبيعي، فمخدتوش.")
                     continue
@@ -84,6 +116,7 @@ def main():
             print(f"{cfg['name']}: {key} is already waiting for the owner", file=sys.stderr)
             continue
         todo.append(want)
+    pathlib.Path("seen.json").write_text(json.dumps(seen))
     print(json.dumps(todo))
 
 

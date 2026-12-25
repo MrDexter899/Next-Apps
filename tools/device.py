@@ -141,7 +141,8 @@ class Device:
             if n:
                 x1, y1, x2, y2 = map(int, re.findall(r"-?\d+", n["bounds"]))
                 if y2 > y1 and x2 > x1 and (y1 + y2) / 2 < height * 0.9:
-                    return n
+                    time.sleep(0.8)  # the page may still be gliding
+                    return self.find(pattern, 2)
             self.swipe_up()
         return self.find(pattern, 2)
 

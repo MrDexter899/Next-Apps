@@ -14,6 +14,7 @@
     <string name="blocked">متتبعات اتقفلت: %1$d</string>
     <string name="reload">حمّل تاني</string>
     <string name="home">أول صفحة</string>
+    <string name="left">الصفحة دي حاولت تفتح %s هنا، واتمنعت.</string>
     <string name="failed">الصفحة مفتحتش. اتأكد من النت.</string>
     <string name="about">عن التطبيق</string>
 </resources>

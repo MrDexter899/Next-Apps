@@ -9,7 +9,9 @@ if m: asked = m[1]
 if asked:
     names = known if asked.strip() == "all" else [n for n in re.split(r"[ ,]+", asked.strip()) if n in known]
 else:
-    files = subprocess.run(["git", "diff", "--name-only", "HEAD~1"], capture_output=True, text=True, cwd=ROOT).stdout.split()
+    before = os.environ.get("BEFORE", "").strip("0") and os.environ["BEFORE"]  # a push may hold several commits
+    if not before or subprocess.run(["git", "cat-file", "-e", before], cwd=ROOT, capture_output=True).returncode: before = "HEAD~1"
+    files = subprocess.run(["git", "diff", "--name-only", before, "HEAD"], capture_output=True, text=True, cwd=ROOT).stdout.split()
     names = {f.split("/")[1] for f in files if f.startswith(("apps/", "own/")) and f.count("/") > 1}
     if any(f.startswith(("tools/", "look/", ".github/workflows/build")) for f in files): names.add("rotation")
     names = [n for n in known if n in names]

@@ -190,7 +190,7 @@ object Cycle {
         val nextShift = if (returnDate == null) {
             null
         } else {
-            segments.firstOrNull { it.kind == Kind.WORK && it.start.isAfter(returnDate) }?.start
+            segments.firstOrNull { it.kind == Kind.WORK && !it.start.isBefore(returnDate) }?.start
         }
         return Snapshot(
             kind = current.kind,

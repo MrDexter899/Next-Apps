@@ -124,7 +124,10 @@ abstract class SiteActivity : Activity() {
 
     private fun check(request: WebResourceRequest): WebResourceResponse? {
         val host = request.url.host ?: return null
-        if (request.isForMainFrame || !Rules.blocked(site, host, request.url.path.orEmpty(), trackers)) return null
+        // a form can lead out of the site without asking shouldOverrideUrlLoading, and the bar would still show this site's name
+        if (request.isForMainFrame) return if (Rules.mayFill(site, request.url.scheme, host)) null
+            else WebResourceResponse("text/plain", "utf-8", 403, "Blocked", emptyMap(), getString(R.string.left, host).byteInputStream())
+        if (!Rules.blocked(site, host, request.url.path.orEmpty(), trackers)) return null
         stopped.incrementAndGet()
         return WebResourceResponse("text/plain", "utf-8", 403, "Blocked", emptyMap(), "".byteInputStream())
     }

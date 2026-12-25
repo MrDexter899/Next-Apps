@@ -40,7 +40,7 @@ jobs:
         if: always()
         with:
           name: ${{ inputs.app }}-${{ inputs.channel }}
-          retention-days: 14
+          retention-days: 32  # an approval may wait for 30 days
           path: |
             work/app-unsigned.apk
             work/report.*

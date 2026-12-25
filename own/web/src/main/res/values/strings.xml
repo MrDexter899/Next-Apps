@@ -14,6 +14,7 @@
     <string name="blocked">Trackers blocked: %1$d</string>
     <string name="reload">Reload</string>
     <string name="home">Start page</string>
+    <string name="left">This page wanted to open %s here. It was stopped.</string>
     <string name="failed">The page did not open. Check the internet.</string>
     <string name="about">About</string>
 </resources>

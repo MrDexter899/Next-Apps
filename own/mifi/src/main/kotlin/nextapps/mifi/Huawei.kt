@@ -22,13 +22,20 @@ class Huawei private constructor(private val link: Link) : Router {
 
     private class Refused(val code: Int) : Exception("code $code")
 
-    override fun login(password: String) {
+    override var kind = ""
+        private set
+
+    override fun login(password: String, known: String?) {
         newSession()
         val state = get("user/state-login")
         val type = state.value("password_type")?.toIntOrNull() ?: 0
         val scram = state.value("extern_password_type")?.let { it == "1" } ?: (type == 4)
         try {
+            kind = "huawei-scram"
+            if (scram) check(known)
             if (!scram || !scramLogin(password)) {
+                kind = if (type == 4) "huawei-hash" else Router.READABLE
+                check(known)
                 if (tokens.isEmpty()) newSession()
                 post("user/login", "<Username>admin</Username><Password>${oldPassword(password, type)}</Password><password_type>$type</password_type>", fresh = true)
             }
@@ -63,10 +70,10 @@ class Huawei private constructor(private val link: Link) : Router {
         else base64(password)
 
     override fun info(): Info {
-        val status = optional("monitoring/status")
+        val status = get("monitoring/status") // needed, so that a closed session is noticed
         val month = optional("monitoring/month_statistics")
         val traffic = optional("monitoring/traffic-statistics")
-        val percent = status?.value("BatteryPercent")?.toIntOrNull()
+        val percent = status.value("BatteryPercent")?.toIntOrNull()
         return Info(
             name = "Huawei " + (optional("device/basic_information")?.value("devicename") ?: ""),
             today = month?.sum("CurrentDayUsed"),
@@ -75,7 +82,7 @@ class Huawei private constructor(private val link: Link) : Router {
             session = traffic?.sum("CurrentDownload", "CurrentUpload"),
             // home models send an empty battery
             battery = percent?.takeIf { it in 1..100 },
-            charging = status?.value("BatteryStatus") == "1",
+            charging = status.value("BatteryStatus") == "1",
             devices = hosts(),
             messages = runCatching { inbox() }.getOrNull()
         )

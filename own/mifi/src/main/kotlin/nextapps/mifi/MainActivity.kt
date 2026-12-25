@@ -33,7 +33,10 @@ class MainActivity : Activity() {
         val manager = getSystemService(ConnectivityManager::class.java)
         @Suppress("DEPRECATION")
         return manager.allNetworks.firstOrNull {
-            manager.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
+            manager.getNetworkCapabilities(it)?.run {
+                // a VPN that runs over Wi-Fi calls itself Wi-Fi too
+                hasTransport(NetworkCapabilities.TRANSPORT_WIFI) && hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
+            } == true
         }
     }
 
@@ -55,6 +58,7 @@ class MainActivity : Activity() {
         is NoWifi -> getString(R.string.no_wifi)
         is WrongPassword -> getString(R.string.wrong_password)
         is UnknownRouter -> getString(R.string.unknown)
+        is OtherRouter -> getString(R.string.other_router)
         is NotLocal -> getString(R.string.not_local)
         else -> getString(R.string.failed, e.message ?: e.javaClass.simpleName)
     }
@@ -76,7 +80,7 @@ class MainActivity : Activity() {
                 val found = Router.find(link(host))
                 found.login(secret)
                 router = found
-                vault.save(host, secret)
+                vault.save(host, secret, found.kind)
                 found.info()
             }, { show(it) }) { message.text = reason(it) }
         })
@@ -89,7 +93,7 @@ class MainActivity : Activity() {
         page.card(page.text(getString(R.string.waiting)))
         work({ connected { it.info() } }, { show(it) }) { e ->
             // a wrong password is never tried again by itself: the router would lock
-            if (e is WrongPassword) setup(reason(e)) else problem(reason(e))
+            if (e is WrongPassword || e is OtherRouter) setup(reason(e)) else problem(reason(e))
         }
     }
 
@@ -104,7 +108,7 @@ class MainActivity : Activity() {
     private fun <T> connected(call: (Router) -> T): T {
         router?.let { open -> runCatching { return call(open) } }
         val fresh = Router.find(link(vault.address!!))
-        fresh.login(vault.password() ?: throw WrongPassword())
+        fresh.login(vault.password() ?: throw WrongPassword(), vault.kind ?: Router.READABLE)
         router = fresh
         return call(fresh)
     }

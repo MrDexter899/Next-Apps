@@ -18,6 +18,6 @@ dir=$(mktemp -d)
 (umask 077; base64 -d <<< "$KEYSTORE" > "$dir/key.p12")
 "$tools/zipalign" -f -P 16 4 "$apk" "$dir/aligned.apk"
 "$tools/apksigner" sign --ks "$dir/key.p12" --ks-type PKCS12 --ks-key-alias family --ks-pass env:KEY_PASSWORD --v1-signing-enabled false --v4-signing-enabled false --out "$dir/signed.apk" "$dir/aligned.apk"
-got=$("$tools/apksigner" verify --print-certs "$dir/signed.apk" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1 | tr a-f A-F)
+got=$("$tools/apksigner" verify --min-sdk-version 24 --print-certs "$dir/signed.apk" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1 | tr a-f A-F)
 [ "$got" = "$want" ] || { echo "signed with an unexpected key"; exit 1; }
 mv "$dir/signed.apk" "$out/$app.apk"

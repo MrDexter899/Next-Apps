@@ -41,8 +41,13 @@ class SettingsActivity : Activity() {
         build()
         setContentView(root)
         Ui.applyInsets(this, root)
-        refresh()
         if (Prefs.anchor(this) == null) pickAnchor() // also after the screen turned while asking
+    }
+
+    /** Also when the app is opened again the next morning. */
+    override fun onResume() {
+        super.onResume()
+        refresh()
     }
 
     override fun onPause() {
