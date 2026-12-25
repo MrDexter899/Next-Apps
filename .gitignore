@@ -1,0 +1,16 @@
+# keys must never be here
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+key.properties
+keystore.properties
+# build output
+build/
+.gradle/
+local.properties
+*.apk
+*.dex
+__pycache__/
+work/

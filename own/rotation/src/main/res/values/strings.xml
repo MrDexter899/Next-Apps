@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- All user-visible text lives in this one file. -->
+    <string name="app_name">Rotation</string>
+    <string name="widget_desc">Your nine-day rotation, the whole month at a glance</string>
+
+    <string name="state_day1">Report Day</string>
+    <string name="state_work">Work</string>
+    <string name="state_clear">Handover</string>
+    <string name="state_leave">Vacation</string>
+    <string name="state_unset">Not set</string>
+
+    <string name="days_left_many">days left</string>
+    <string name="days_left_one">day left</string>
+    <string name="tap_to_set">Tap to set the start</string>
+
+    <!-- The word inside a calendar cell. Kept short so it always fits. -->
+    <string name="short_day1">Report</string>
+    <string name="short_work">Work</string>
+    <string name="short_clear">Handover</string>
+    <string name="short_leave">Vacation</string>
+
+    <string name="row_vacation">VACATION</string>
+    <string name="row_return">RETURN</string>
+    <string name="row_shift">NEXT SHIFT</string>
+
+    <string name="vacation_starts">Vacation starts %1$s</string>
+    <string name="vacation_ends">ends %1$s</string>
+    <string name="returns">Returns %1$s</string>
+    <string name="vacation_window">Vacation %1$s – %2$s</string>
+    <string name="fmt_day_month">%1$s %2$s %3$s</string>
+    <string name="month_year">%1$s %2$s</string>
+    <string name="fmt_range">%1$s – %2$s</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="done">Done</string>
+    <string name="anchor_title">Cycle start</string>
+    <string name="anchor_desc">A Report Day you know</string>
+    <string name="anchor_unset">Not set</string>
+    <string name="cycle_title">Cycle lengths</string>
+    <string name="k_day1">Report Day</string>
+    <string name="k_work">Work days</string>
+    <string name="k_clear">Handover</string>
+    <string name="k_leave">Vacation days</string>
+    <string name="overrides_title">Overrides</string>
+    <string name="overrides_desc">Change one date without breaking the cycle</string>
+    <string name="add_override">Add override</string>
+    <string name="pick_kind">Override type</string>
+    <string name="delete">Remove</string>
+    <string name="cancel">Cancel</string>
+    <string name="no_overrides">No overrides</string>
+
+    <!-- Widget-picker placeholder only: the widget always computes these. -->
+    <string name="widget_preview_month">December 2026</string>
+</resources>

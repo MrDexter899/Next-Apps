@@ -1,0 +1,98 @@
+"""Small helper to drive an app on the emulator through adb."""
+import os, pathlib, re, subprocess, time
+import xml.etree.ElementTree as ET
+
+
+class Fail(AssertionError):
+    pass
+
+
+class Device:
+    def __init__(self, package, shots):
+        self.package, self.shots = package, pathlib.Path(shots)
+        self.shots.mkdir(parents=True, exist_ok=True)
+
+    def adb(self, *args, check=True, text=True, timeout=120):
+        r = subprocess.run(["adb", *map(str, args)], capture_output=True, text=text, timeout=timeout)
+        if check and r.returncode:
+            raise Fail(f"adb {' '.join(map(str, args))}: {r.stdout}{r.stderr}"[:600])
+        return r.stdout
+
+    def sh(self, command, check=True):
+        return self.adb("shell", command, check=check)
+
+    def install(self, apk, *flags):
+        out = self.adb("install", *flags, apk, timeout=300)
+        if "Success" not in out:
+            raise Fail(out)
+
+    def launch(self):
+        activity = self.sh(f"cmd package resolve-activity --brief -c android.intent.category.LAUNCHER {self.package}").split()[-1]
+        self.sh(f"am start -W -n '{activity}'")
+        time.sleep(3)
+        self.alive()
+
+    def alive(self):
+        crash = self.adb("logcat", "-d", "-b", "crash")
+        if self.package in crash:
+            raise Fail("crashed:\n" + crash[-3000:])
+        if not self.sh(f"pidof {self.package}", check=False).strip():
+            raise Fail("the app is not running")
+
+    def nodes(self):
+        for _ in range(6):
+            self.sh("rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml >/dev/null 2>&1", check=False)
+            xml = self.sh("cat /sdcard/ui.xml", check=False)
+            if xml.startswith("<?xml"):
+                return [n.attrib for n in ET.fromstring(xml).iter("node")]
+            time.sleep(1)
+        raise Fail("cannot read the screen")
+
+    def find(self, pattern, wait=12, among=None):
+        """First node whose text, description or id matches the pattern."""
+        end = time.time() + wait
+        while True:
+            nodes = self.nodes()
+            for n in nodes:
+                if any(re.search(pattern, n.get(k, ""), re.I) for k in (among or ("text", "content-desc", "resource-id", "hint"))):
+                    return n
+            if time.time() > end:
+                seen = [n.get("text") or n.get("content-desc") for n in nodes]
+                self.shot("not-found")
+                raise Fail(f"not on screen: {pattern!r}; seen: {[s for s in seen if s][:40]}")
+            time.sleep(1)
+
+    def has(self, pattern, wait=0):
+        try:
+            return self.find(pattern, wait)
+        except Fail:
+            return None
+
+    def tap(self, target, wait=12, among=None):
+        n = target if isinstance(target, dict) else self.find(target, wait, among)
+        x1, y1, x2, y2 = map(int, re.findall(r"\d+", n["bounds"]))
+        self.sh(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
+        time.sleep(1.2)
+
+    def type(self, text):
+        self.sh("input text '%s'" % text.replace(" ", "%s"))
+        time.sleep(0.8)
+
+    def key(self, code):
+        self.sh(f"input keyevent {code}")
+        time.sleep(0.8)
+
+    def swipe_up(self):
+        self.sh("input swipe 500 1500 500 600 300")
+        time.sleep(1)
+
+    def language(self, tag):
+        self.sh(f"cmd locale set-app-locales {self.package} --locales {tag}")
+        self.sh(f"am force-stop {self.package}")
+
+    def night(self, on):
+        self.sh(f"cmd uimode night {'yes' if on else 'no'}")
+        time.sleep(1)
+
+    def shot(self, name):
+        (self.shots / f"{name}.png").write_bytes(self.adb("exec-out", "screencap", "-p", text=False))

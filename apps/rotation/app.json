@@ -1,0 +1,16 @@
+{
+ "id": "rotation",
+ "name": "Next Rotation",
+ "package": "nextapps.rotation",
+ "summary": "A month calendar widget for a repeating shift cycle.",
+ "licence": "GPL-3.0",
+ "credit": "Written for this family. No libraries, no internet.",
+ "own": true,
+ "noInternet": true,
+ "module": ":rotation",
+ "classpath": "releaseRuntimeClasspath",
+ "task": ":rotation:testReleaseUnitTest :rotation:assembleRelease",
+ "apk": "rotation/build/outputs/apk/release/",
+ "java": "21",
+ "revision": 0
+}
