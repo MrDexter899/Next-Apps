@@ -1,4 +1,4 @@
-import json, os, pathlib, subprocess, sys, tempfile, time
+import os, pathlib, re, subprocess, sys, tempfile, time
 
 PORT = 8096
 
@@ -45,20 +45,46 @@ def main(d):
     d.sh(f"appops set {d.package} REQUEST_INSTALL_PACKAGES allow", check=False)
     d.sh(f"dumpsys deviceidle whitelist +{d.package}", check=False)
     d.launch(); d.show()
-    for _ in range(4):
-        if not d.has("Setup: Permissions", 3): break
-        d.tap("^Ignore$|Let's go"); time.sleep(1)
+    for _ in range(14):
+        if not d.has("Setup: ", 3): break
+        d.tap("^Ignore$|^Next$|^Start")
     d.show(); d.shot("first")
+
     d.sh(f"am start -W -a android.intent.action.VIEW -d 'fdroidrepo://10.0.2.2:{PORT}/fdroid/repo?fingerprint={mark}' {d.package}")
     d.find("Fingerprint", wait=20)
-    d.fill(0, f"http://10.0.2.2:{PORT}/fdroid/repo")  # a real source uses https, this made-up one cannot
-    d.show()
-    d.key("KEYCODE_BACK")
-    d.tap("^Save$"); time.sleep(4)
-    d.show(); d.shot("add-source")
-    if d.has("^Enable$", 3): d.tap("^Enable$")
-    time.sleep(8)
-    d.sh(f"am force-stop {d.package}"); d.launch(); time.sleep(4); d.show(); d.shot("list")
+    d.tap("^https://10.0.2.2")  # a real source uses https, this made-up one cannot
+    d.fill(0, f"http://10.0.2.2:{PORT}/fdroid/repo")
+    d.tap("^Save$"); d.tap("^Save$")
+    d.shot("add-source")
+    d.tap("^Enable$"); time.sleep(5)
+
+    def installed():
+        found = re.search(r"versionCode=(\d+)", d.sh("dumpsys package nextapps.rotation.test", check=False))
+        return int(found[1]) if found else 0
+
+    def sync():
+        d.sh(f"am force-stop {d.package}"); d.launch()
+        d.tap("Sync repositories", wait=20); time.sleep(12)
+        d.sh(f"am start -W -a android.intent.action.VIEW -d 'market://details?id=nextapps.rotation.test' {d.package}"); time.sleep(4)
+        d.show()
+
+    def press(button, version):
+        d.tap(button, wait=30)
+        for _ in range(12):
+            if installed() == version: print("  installed version", version); return
+            n = d.has("^Install$|^Update$|^OK$", 1)  # Android asks too
+            if n and "installer" in n.get("package", ""): d.tap(n)
+            time.sleep(2)
+        d.show(); d.shot(f"version-{version}")
+        raise AssertionError(f"version {version} was not installed")
+
+    sync(); d.shot("app-page"); press("^Install$", 1)
+    tiny(folder, 2, app_key); source(folder, index_key)
+    sync(); press("^Update$", 2)
+    # somebody who can change the files of the source, but has no key
+    tiny(folder, 3, app_key); source(folder, thief)
+    sync(); d.shot("stolen-source")
+    if d.has("^Update$", 5): raise AssertionError("the store believed a source that was signed with another key")
 
 
 def kept(d):
