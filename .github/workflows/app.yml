@@ -81,3 +81,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with: { name: "${{ inputs.app }}-shots", path: work/shots, retention-days: 14 }
+      # the file of the build step has no signature, so a phone refuses it
+      - run: mv work/app.apk "work/next-$APP-test.apk"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: "phone-next-${{ inputs.app }}-test", path: "work/next-${{ inputs.app }}-test.apk", retention-days: 30 }

@@ -14,11 +14,9 @@ def main(d):
     d.sh(f"am start -W -a android.intent.action.VIEW -d 'https://music.youtube.com/search?q=beethoven' {d.package}")
     d.find("beethoven|moonlight|symphony|elise", wait=40, among=("text",))
     d.show(); d.shot("search")
-    songs = [n for n in d.nodes() if re.search("beethoven|moonlight|symphony|elise", n.get("text", ""), re.I) and not n.get("class", "").endswith("EditText")]
-    if not songs: raise AssertionError("the search found nothing")
-    d.tap(songs[0]); time.sleep(15); d.shot("song")
+    d.tap("^Play$", among=("text",)); time.sleep(20); d.shot("song")
     # YouTube often refuses the addresses of GitHub's computers, so playing is only told, not required
-    print("  playing:", "state=3" in d.sh("dumpsys media_session") or "PLAYING" in d.sh("dumpsys media_session"))
+    print("  playing:", re.findall(r"state=PlaybackState \{state=\w+[^,]*", d.sh("dumpsys media_session")))
 
 
 def kept(d):
