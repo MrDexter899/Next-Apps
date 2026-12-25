@@ -4,9 +4,8 @@ NAME = "example.kdbx"
 
 
 def unlock(d):
-    d.tap("password_text_view")
-    d.type("example-password")
-    d.key("KEYCODE_BACK")
+    d.fill(0, "example-password")
+    d.show(); d.shot("password")
     d.tap("activity_password_open_button")
     d.find("^Example entry$", wait=60)
 

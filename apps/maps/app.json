@@ -37,5 +37,13 @@
    "share_bookmarks_email_body"
   ]
  },
- "imagesInto": "android/libs/branding/src/main/res"
+ "imagesInto": "android/libs/branding/src/main/res",
+ "edits": [
+  {
+   "why": "their own check of the permissions stays, with our id",
+   "file": "android/app/build.gradle",
+   "find": "~/name='app\\.organicmaps(\\.web)?(\\.debug|\\.beta|\\.profileable)?\\.DYNAMIC",
+   "to": "~/name='nextapps\\.maps(\\.test)?\\.DYNAMIC"
+  }
+ ]
 }

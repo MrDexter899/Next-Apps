@@ -50,7 +50,15 @@ def main(d):
         d.tap("^Ignore$|Let's go"); time.sleep(1)
     d.show(); d.shot("first")
     d.sh(f"am start -W -a android.intent.action.VIEW -d 'fdroidrepo://10.0.2.2:{PORT}/fdroid/repo?fingerprint={mark}' {d.package}")
-    time.sleep(4); d.show(); d.shot("add-source")
+    d.find("Fingerprint", wait=20)
+    d.fill(0, f"http://10.0.2.2:{PORT}/fdroid/repo")  # a real source uses https, this made-up one cannot
+    d.show()
+    d.key("KEYCODE_BACK")
+    d.tap("^Save$"); time.sleep(4)
+    d.show(); d.shot("add-source")
+    if d.has("^Enable$", 3): d.tap("^Enable$")
+    time.sleep(8)
+    d.sh(f"am force-stop {d.package}"); d.launch(); time.sleep(4); d.show(); d.shot("list")
 
 
 def kept(d):

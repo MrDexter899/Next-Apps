@@ -9,6 +9,7 @@ def main(d):
         d.tap(n)
         time.sleep(1)
         d.show()
+        if d.has("Sentry", 1): raise AssertionError("the question about crash reports is back")
     d.shot("home")
     d.sh(f"am start -W -a android.intent.action.VIEW -d 'https://music.youtube.com/search?q=beethoven' {d.package}")
     time.sleep(8)

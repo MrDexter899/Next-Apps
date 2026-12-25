@@ -26,7 +26,7 @@ def main(d):
         d.sh(f"input tap {x1 + int(w * x)} {y1 + int(h * y)}")
         time.sleep(0.6)
 
-    first, globe = (0.05, 0.28), (0.24, 0.9)  # the first letter of the first row, and the language key
+    first, globe = (0.05, 0.28), (0.295, 0.95)  # the first letter of the first row, and the language key
     press(*first)
     d.find("^q$", among=("text",))
     press(*globe)

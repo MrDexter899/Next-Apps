@@ -37,6 +37,12 @@
    "file": "shared/src/commonMain/composeResources/values/strings.xml",
    "find": "<string name=\"app_name\" translatable=\"false\">Metrolist</string>",
    "to": "<string name=\"app_name\" translatable=\"false\">$label</string>"
+  },
+  {
+   "why": "Sentry is not in this build, so its question and switch go too",
+   "file": "shared/src/commonMain/kotlin/com/metrolist/shared/utils/CrashReporting.kt",
+   "find": "Boolean = '+' !in appVersion",
+   "to": "Boolean = false"
   }
  ],
  "sharedAuthorities": [

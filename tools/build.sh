@@ -15,7 +15,11 @@ if [ -n "$(get command)" ]; then
   bash -euo pipefail -c "$(get command)"
 else
   chmod +x gradlew
-  ./gradlew --no-daemon --stacktrace $(get task)
+  # a download that failed is tried once more; a real mistake fails twice
+  ./gradlew --no-daemon --stacktrace $(get task) 2>&1 | tee "$work/build.log" || {
+    grep -qE "Could not (GET|HEAD|resolve|download)|Read timed out|Connection reset" "$work/build.log"
+    sleep 30; ./gradlew --no-daemon --stacktrace $(get task)
+  }
 fi
 libs="$(get module):nextLibraries"; libs=":${libs##+(:)}"
 gradle_dir=$(get gradleDir)

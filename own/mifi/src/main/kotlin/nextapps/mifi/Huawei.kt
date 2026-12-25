@@ -124,7 +124,7 @@ class Huawei private constructor(private val link: Link) : Router {
     }
 
     private fun post(path: String, body: String, fresh: Boolean = false): Element {
-        val token = if (tokens.size > 1) tokens.removeFirst() else tokens.firstOrNull()
+        val token = tokens.removeFirstOrNull()
         val headers = mutableMapOf("Content-Type" to "application/xml")
         if (token != null) headers["__RequestVerificationToken"] = token
         val answer = link.call("/api/$path", "<?xml version=\"1.0\" encoding=\"utf-8\"?><request>$body</request>", headers)
@@ -132,7 +132,9 @@ class Huawei private constructor(private val link: Link) : Router {
         val one = answer.headers["__requestverificationtokenone"]?.firstOrNull()
         val two = answer.headers["__requestverificationtokentwo"]?.firstOrNull()
         val next = answer.headers["__requestverificationtoken"]?.firstOrNull()
-        if (one != null) { tokens.add(one); two?.let { tokens.add(it) } } else next?.let { tokens.add(it) }
+        if (one != null) { tokens.add(one); two?.let { tokens.add(it) } } else next?.split("#")?.filter { it.isNotEmpty() }?.let { tokens.addAll(it) }
+        // a used token is only good again when the router gave no other one
+        if (tokens.isEmpty() && token != null) tokens.add(token)
         return read(answer)
     }
 
