@@ -5,7 +5,8 @@ app=$1 key=$2 checked=$3 out=$4 repo=repos/$GITHUB_REPOSITORY
 signed=$out/$app.apk; waiting=()
 if [ "$key" != family ]; then signed=-; waiting=(--waiting "$out/$app-unsigned.apk"); fi
 code=$(jq -r .versionCode "$checked"); version=$(jq -r .versionName "$checked")
-if [ "$(jq -r .versionCode "apps/$app/released.json" 2>/dev/null || echo 0)" = "$code" ]; then echo "$app $code is already released"; exit 1; fi
+have=$(jq -r '.versionCode // 0' "apps/$app/released.json" 2>/dev/null || echo 0)
+if [ "$have" -ge "$code" ]; then echo "$app $have is already released, $code is not newer"; exit 1; fi
 # a release that main does not know about is the rest of a run that broke halfway
 if left=$(gh api "$repo/releases/tags/$app-$code" --jq .id 2>/dev/null); then
   gh api -X DELETE "$repo/releases/$left"; gh api -X DELETE "$repo/git/refs/tags/$app-$code"
