@@ -24,9 +24,10 @@ def main(d):
     d.sh(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")  # not d.tap: that one reads the screen afterwards
     time.sleep(8)
     d.shot("floating-buttons")
-    windows = [l.strip() for l in d.sh("dumpsys window windows").splitlines() if "Window #" in l and d.package in l or "ty=ACCESSIBILITY_OVERLAY" in l]
+    # a floating window carries only the app's id, a normal page also has "/" and its name
+    windows = re.findall(r"Window #\d+ Window\{\S+ \S+ (\S+)\}", d.sh("dumpsys window windows"))
     print("  windows:", windows)
-    if not any("ACCESSIBILITY_OVERLAY" in w for w in windows):
+    if d.package not in windows:
         raise AssertionError("the floating buttons did not appear")
 
 
