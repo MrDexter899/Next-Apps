@@ -85,7 +85,7 @@ class Device:
         fields = [n for n in self.nodes() if n.get("class", "").endswith("EditText")]
         self.tap(fields[number])
         self.key("KEYCODE_MOVE_END")
-        self.sh("input keyevent " + "KEYCODE_DEL " * 24)
+        self.sh("input keyevent " + "KEYCODE_DEL " * 64)
         self.type(text)
 
     def type(self, text):

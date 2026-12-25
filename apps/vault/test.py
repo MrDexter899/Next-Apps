@@ -10,11 +10,11 @@ def unlock(d):
         print("  password field:", len(field["text"]), "letters")
         if len(field["text"]) == len("example-password"): break
     d.tap("activity_password_open_button")
-    if d.has("^Later$", 4): d.tap("^Later$")  # it asks for notifications once
     d.find("^Example entry$", wait=60)
 
 
 def main(d):
+    d.grant("POST_NOTIFICATIONS")
     # a file made by another KeePass program, to prove that existing files open
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pykeepass==4.1.1.post1"], check=True)
     code = ("import sys; from pykeepass import create_database; "

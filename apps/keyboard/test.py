@@ -24,6 +24,7 @@ def main(d):
 
     def awake():
         """The search page hides the keyboard when its results come."""
+        time.sleep(3)
         if "mInputShown=true" not in d.sh("dumpsys input_method"):
             d.tap("search_src_text|^q$", among=("resource-id", "text"))
             time.sleep(2)
