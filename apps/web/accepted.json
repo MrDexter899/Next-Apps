@@ -1,0 +1,10 @@
+{
+ "permissions": [
+  "android.permission.INTERNET"
+ ],
+ "services": [],
+ "hosts": [
+  "easylist.to",
+  "github.com"
+ ]
+}

@@ -61,13 +61,14 @@ class MainActivity : Activity() {
 
     private fun setup(problem: String = "") {
         val page = Page(this, getString(R.string.title))
-        val address = page.field(getString(R.string.address), InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI, vault.address ?: gateway())
+        val address = page.field("", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI, vault.address ?: gateway())
         val password = page.field(
-            getString(R.string.password),
+            "",
             InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
         )
+        val label = { text: Int -> page.text(getString(text), 13f, S.color.dim) }
         val message = page.text(problem, 14f, S.color.accent)
-        page.card(address, password, message, page.button(getString(R.string.connect)) {
+        page.card(label(R.string.address), address, label(R.string.password), password, message, page.button(getString(R.string.connect)) {
             message.text = getString(R.string.waiting)
             val host = address.text.toString().trim()
             val secret = password.text.toString()

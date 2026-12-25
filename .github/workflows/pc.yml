@@ -1,0 +1,27 @@
+name: Test the PC scripts
+on: { push: { branches: ["claude/**"], paths: ["pc/**", ".github/workflows/pc.yml"] } }
+permissions: { contents: read }
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Tiny made-up apps, one of them asking for the internet
+        shell: bash
+        run: |
+          kit=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1); jar=$(ls -d "$ANDROID_HOME"/platforms/android-3* | sort -V | tail -1)/android.jar
+          make() { echo "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" package=\"nextapps.vault.test\" android:versionCode=\"7\" android:versionName=\"7\"><uses-sdk android:minSdkVersion=\"26\" android:targetSdkVersion=\"36\"/>$2<application android:hasCode=\"false\"/></manifest>" > m.xml; "$kit/aapt2" link -o "$1" --manifest m.xml -I "$jar"; }
+          make good.apk '<uses-permission android:name="android.permission.VIBRATE"/>'; make bad.apk '<uses-permission android:name="android.permission.INTERNET"/>'
+      - name: Windows PowerShell 5, the one every Windows has
+        shell: powershell
+        run: |
+          # throwaway keys: they die with this machine
+          .\pc\make-keys.ps1 -TestPassword 'throwaway-test-only'
+          .\pc\sign.ps1 vault 7 -TestPassword 'throwaway-test-only' -TestFile good.apk
+          $refused = $false
+          try { .\pc\sign.ps1 vault 7 -TestPassword 'throwaway-test-only' -TestFile bad.apk } catch { Write-Host "refused: $_"; $refused = $true }
+          if (-not $refused) { throw 'an app with internet access was signed' }
+          $refused = $false
+          try { .\pc\sign.ps1 vault 8 -TestPassword 'throwaway-test-only' -TestFile good.apk } catch { Write-Host "refused: $_"; $refused = $true }
+          if (-not $refused) { throw 'a wrong version was signed' }

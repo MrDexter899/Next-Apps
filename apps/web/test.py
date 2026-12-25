@@ -3,10 +3,8 @@ import time
 
 def main(d):
     d.tap("Add a site")
-    d.tap("^Name$", among=("hint",))
-    d.type("Example")
-    d.tap("^Address", among=("hint",))
-    d.type("example.com")
+    d.fill(0, "Example")
+    d.fill(1, "example.com")
     d.tap("^Save$")
     d.tap("^Example$", among=("text",))
     d.find("Example Domain", wait=40)

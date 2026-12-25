@@ -53,6 +53,17 @@
    "file": "src/main/kotlin/com/machiav3lli/fdroid/data/content/Preferences.kt",
    "regex": "(\"dlstats_provider\", Value\\.EnumerationValue\\(\\s*Preferences\\.DLStatsProvider\\.)IzzyOnDroid",
    "to": "\\1None"
+  },
+  {
+   "why": "the original does not check the signature of the newer index, so only the checked one is used",
+   "file": "src/main/kotlin/com/machiav3lli/fdroid/data/index/RepositoryUpdater.kt",
+   "find": "                if (Preferences[Preferences.Key.IndexV2]) IndexType.INDEX_V2_ENTRY else null,\n                if (Preferences[Preferences.Key.IndexV2]) IndexType.INDEX_V2 else null,\n",
+   "to": ""
+  },
+  {
+   "file": "src/main/kotlin/com/machiav3lli/fdroid/data/content/Preferences.kt",
+   "find": "Key<Boolean>(\"index_v2\", Value.BooleanValue(true))",
+   "to": "Key<Boolean>(\"index_v2\", Value.BooleanValue(false))"
   }
  ],
  "rename": {

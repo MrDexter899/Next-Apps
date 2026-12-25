@@ -8,6 +8,7 @@ on:
       channel: { type: string, default: test }
       tag: { type: string, default: "" }
       commit: { type: string, default: "" }
+      strict: { type: boolean, default: true, description: "Fail when the report finds something new" }
 permissions: { contents: read }
 jobs:
   build:
@@ -33,7 +34,8 @@ jobs:
       - name: Build
         run: tools/build.sh work
       - name: Report
-        run: tools/report.py "$APP" work/app-unsigned.apk --libraries work/libraries.txt --json work/report.json --md work/report.md || code=$?; cat work/report.md >> "$GITHUB_STEP_SUMMARY"; exit ${code:-0}
+        env: { STRICT: "${{ inputs.strict }}" }
+        run: tools/report.py "$APP" work/app-unsigned.apk --libraries work/libraries.txt --json work/report.json --md work/report.md || code=$?; cat work/report.md >> "$GITHUB_STEP_SUMMARY"; if [ "$STRICT" = false ] && [ "${code:-0}" = 4 ]; then code=0; fi; exit ${code:-0}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -66,6 +68,7 @@ jobs:
           api-level: 34
           arch: x86_64
           target: default
+          profile: pixel_3a
           disk-size: 6000M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
           disable-animations: true

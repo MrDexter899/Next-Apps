@@ -109,7 +109,7 @@ class TpLink private constructor(private val link: Link, private val challenge: 
         val cipher = Cipher.getInstance("RSA/ECB/PKCS1Padding")
         cipher.init(Cipher.ENCRYPT_MODE, KeyFactory.getInstance("RSA").generatePublic(RSAPublicKeySpec(modulus, exponent)))
         val size = (modulus.bitLength() + 7) / 8 - 11
-        return text.toByteArray().toList().chunked(size)
+        return text.chunked(size) // only plain letters and digits, so one letter is one byte
             .joinToString("") { piece -> cipher.doFinal(piece.toByteArray()).joinToString("") { "%02x".format(it) } }
     }
 

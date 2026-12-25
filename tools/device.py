@@ -37,7 +37,7 @@ class Device:
         if self.package in crash:
             raise Fail("crashed:\n" + crash[-3000:])
         if not self.sh(f"pidof {self.package}", check=False).strip():
-            raise Fail("the app is not running")
+            raise Fail("the app is not running: " + self.sh(f"dumpsys activity exit-info {self.package}", check=False)[:900])
 
     def nodes(self):
         for _ in range(6):
@@ -74,6 +74,14 @@ class Device:
         self.sh(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
         time.sleep(1.2)
         self.show()
+
+    def fill(self, number, text):
+        """Replaces what is in the first, second... text field on the screen."""
+        fields = [n for n in self.nodes() if n.get("class", "").endswith("EditText")]
+        self.tap(fields[number])
+        self.key("KEYCODE_MOVE_END")
+        self.sh("input keyevent " + "KEYCODE_DEL " * 24)
+        self.type(text)
 
     def type(self, text):
         self.sh("input text '%s'" % text.replace(" ", "%s"))
@@ -116,7 +124,8 @@ class Device:
         raise Fail("nothing is playing")
 
     def swipe_up(self):
-        self.sh("input swipe 500 1500 500 600 300")
+        w, h = map(int, re.findall(r"(\d+)x(\d+)", self.sh("wm size"))[-1])
+        self.sh(f"input swipe {w // 2} {h * 7 // 10} {w // 2} {h * 3 // 10} 400")
         time.sleep(1)
 
     def scroll_to(self, pattern, tries=8, among=None):
