@@ -35,9 +35,9 @@
   },
   {
    "file": "src/main/kotlin/com/machiav3lli/fdroid/data/database/entity/Repository.kt",
-   "regex": "val (addedReposV\\d+) = listOf\\([^)]*\\)",
+   "regex": "val ((?:added|removed|updated)ReposV\\d+|archiveRepos) = listOf\\([^)]*\\)",
    "to": "val \\1 = emptyList<Repository>()",
-   "count": 18
+   "count": "any"
   },
   {
    "file": "src/main/kotlin/com/machiav3lli/fdroid/data/database/DatabaseX.kt",
@@ -64,6 +64,13 @@
    "file": "src/main/kotlin/com/machiav3lli/fdroid/data/content/Preferences.kt",
    "find": "Key<Boolean>(\"index_v2\", Value.BooleanValue(true))",
    "to": "Key<Boolean>(\"index_v2\", Value.BooleanValue(false))"
+  },
+  {
+   "why": "no address of any other source stays in the app",
+   "file": "src/main/kotlin/com/machiav3lli/fdroid/data/database/entity/Repository.kt",
+   "regex": "^        private val [A-Z0-9_]+ =\\s*defaultRepository\\((?:[^()\"]|\"[^\"]*\"|listOf\\([^()]*\\))*\\)\\n",
+   "to": "",
+   "count": "any"
   }
  ],
  "rename": {

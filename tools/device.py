@@ -28,7 +28,7 @@ class Device:
 
     def launch(self):
         activity = self.sh(f"cmd package resolve-activity --brief -c android.intent.category.LAUNCHER {self.package}").split()[-1]
-        self.sh(f"am start -W -n '{activity}'")
+        self.sh(f"am start -W --activity-clear-task -n '{activity}'")
         time.sleep(3)
         self.alive()
 
@@ -67,6 +67,11 @@ class Device:
             return self.find(pattern, wait)
         except Fail:
             return None
+
+    def last(self, pattern):
+        """The last match on the screen: a button often repeats the words of the title above it."""
+        self.find(pattern)
+        return [n for n in self.nodes() if re.search(pattern, n.get("text") or n.get("content-desc", ""), re.I)][-1]
 
     def tap(self, target, wait=12, among=None):
         n = target if isinstance(target, dict) else self.find(target, wait, among)
@@ -128,13 +133,17 @@ class Device:
         self.sh(f"input swipe {w // 2} {h * 7 // 10} {w // 2} {h * 3 // 10} 400")
         time.sleep(1)
 
-    def scroll_to(self, pattern, tries=8, among=None):
+    def scroll_to(self, pattern, tries=10):
+        """Scrolls down until the thing is really on the screen, not only just under its edge."""
+        height = int(re.findall(r"\d+x(\d+)", self.sh("wm size"))[-1])
         for _ in range(tries):
-            n = self.has(pattern) if among is None else None
-            if n and int(re.findall(r"\d+", n["bounds"])[3]) > int(re.findall(r"\d+", n["bounds"])[1]):
-                return n
+            n = self.has(pattern)
+            if n:
+                x1, y1, x2, y2 = map(int, re.findall(r"-?\d+", n["bounds"]))
+                if y2 > y1 and x2 > x1 and (y1 + y2) / 2 < height * 0.9:
+                    return n
             self.swipe_up()
-        return self.find(pattern, 2, among)
+        return self.find(pattern, 2)
 
     def language(self, tag):
         self.sh(f"cmd locale set-app-locales {self.package} --locales {tag}")

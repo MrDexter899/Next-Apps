@@ -42,7 +42,7 @@ class SettingsActivity : Activity() {
         setContentView(root)
         Ui.applyInsets(this, root)
         refresh()
-        if (Prefs.anchor(this) == null && savedInstanceState == null) pickAnchor()
+        if (Prefs.anchor(this) == null) pickAnchor() // also after the screen turned while asking
     }
 
     override fun onPause() {

@@ -72,13 +72,13 @@ def apply_edits(edits, src):
             new, n = re.subn(e["regex"], e["to"], text, flags=re.M | re.S)
         else:
             n, new = text.count(e["find"]), text.replace(e["find"], e["to"])
-        if n != want:
+        if n < 1 or want != "any" and n != want:
             raise DoesNotFit(f"{e['file']}: expected {want} match(es), found {n}: {(e.get('regex') or e['find'])[:80]!r}")
         path.write_text(new)
 
 
 def replace_images(patterns, src, app):
-    """Swaps every original icon and logo for ours. Returns the resources to write, as (kind, name)."""
+    """Takes out every original icon and logo. Returns the ones to write in ours, as (kind, name)."""
     found = set()
     for pattern in patterns:
         kind, base = pattern.split("/")
@@ -152,7 +152,7 @@ def rename(cfg, src, label):
     if rule.get("json"):
         files, element = src.glob(rule["json"]), re.compile(r'(\"([A-Za-z0-9_@]+)\":\s*")((?:[^"\\\n]|\\.)*)(")')
     else:
-        files = (f for f in src.glob("**/res/values*/*.xml") if "/build/" not in str(f))
+        files = (f for f in list(src.glob("**/res/values*/*.xml")) + list(src.glob("**/composeResources/values*/*.xml")) if "/build/" not in str(f))
         element = re.compile(r'(<string name="([^"]+)"[^>]*>)(.*?)(</string>)', re.S)
     for f in files:
         old = f.read_text(encoding="utf-8")
@@ -174,13 +174,17 @@ def overlay(cfg, dest, channel, images, src):
     adaptive = (f'<adaptive-icon {ANDROID}><background android:drawable="@drawable/next_icon_background"/>'
                 '<foreground android:drawable="@drawable/next_icon_foreground"/>'
                 '<monochrome android:drawable="@drawable/next_icon_monochrome"/></adaptive-icon>\n')
+    ours, home = res, src / cfg["imagesInto"] if cfg.get("imagesInto") else res
     for kind, base in [("mipmap", "next_icon")] + images:
+        # some projects keep their pictures in a library that other parts read
+        res = ours if base == "next_icon" else home
+        (res / "mipmap-anydpi-v26").mkdir(exist_ok=True)
         (res / kind).mkdir(exist_ok=True)
         if "background" in base:
             shutil.copy(ROOT / "look/ic_background.xml", res / kind / f"{base}.xml")
         elif "foreground" in base:
             shutil.copy(icons / "foreground.xml", res / kind / f"{base}.xml")
-        elif re.search("monochrome|notification|quicksettings", base):
+        elif re.search("monochrome|notification|quicksettings|splash", base):
             shutil.copy(icons / "monochrome.xml", res / kind / f"{base}.xml")
         elif kind == "mipmap":
             (res / "mipmap-anydpi-v26" / f"{base}.xml").write_text(adaptive)
@@ -190,6 +194,7 @@ def overlay(cfg, dest, channel, images, src):
             (res / f"{kind}-nodpi").mkdir(exist_ok=True)
             shutil.copy(icons / "icon.png", res / f"{kind}-nodpi" / f"{base}.png")
 
+    res = ours
     up = cfg.get("upstream")
     if up:
         en = (f"{label} is made from {up['name']} {up['version']} by {up['author']}.\\n\\nLicence: {cfg['licence']}. "

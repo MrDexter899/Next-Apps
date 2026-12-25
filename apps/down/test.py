@@ -10,7 +10,7 @@ def main(d):
     time.sleep(15)
     d.show()
     d.shot("sheet")
-    d.tap("^Download$", wait=60)
+    d.tap(d.last("^Download$"))
     end = time.time() + 180
     while time.time() < end:
         found = d.sh("find /sdcard/Download /sdcard/Movies -name '*sample*' -size +20k", check=False).strip()
@@ -28,4 +28,7 @@ def kept(d):
 
 
 def arabic(d):
+    # the welcome page itself is not translated by the original
+    d.tap(d.scroll_to("Get started"))
+    d.show()
     d.find("[\u0600-\u06ff]")

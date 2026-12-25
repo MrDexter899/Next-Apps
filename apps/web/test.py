@@ -10,7 +10,7 @@ def main(d):
     d.find("Example Domain", wait=40)
     d.shot("site")
     # the only link on that page leads away from the site, so it must leave the app
-    d.tap("Learn more|More information")
+    d.tap(d.scroll_to("Learn more|More information"))
     time.sleep(4)
     top = d.sh("dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity'")
     if d.package in top:

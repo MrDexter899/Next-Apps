@@ -15,6 +15,11 @@ class ParseTest {
         assertEquals(2, w.days.size); assertEquals(0, w.days[0].low); assertEquals(10, w.days[1].low)
     }
 
+    /** Was shown as "5\u00b0-" in Arabic. */
+    @Test fun minusStaysInFrontInArabic() = assertEquals("\u200E-5\u00b0", Parse.degrees(-5))
+
+    @Test fun oneKindOfDigits() = assertEquals("7:21", Parse.digits("\u0667:\u0662\u0661"))
+
     @Test fun noCityIsAnEmptyList() = assertTrue(Parse.cities("""{"generationtime_ms":0.5}""").isEmpty())
 
     @Test fun windNamesAndArrowsAgree() {

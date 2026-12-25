@@ -19,8 +19,23 @@ def main(d):
     d.sh(f"ime enable {d.ime()}"); d.sh(f"ime set {d.ime()}")
     field(d)
     d.shot("english-keys")
-    keys(d)
-    print("  subtypes:", re.findall(r"locale=\S+|mSubtypeLocale=\S+", d.sh("dumpsys input_method"))[:20])
+    x1, y1, x2, y2 = map(int, keys(d).groups())
+    w, h = x2 - x1, y2 - y1
+
+    def press(x, y):
+        d.sh(f"input tap {x1 + int(w * x)} {y1 + int(h * y)}")
+        time.sleep(0.6)
+
+    first, globe = (0.05, 0.28), (0.24, 0.9)  # the first letter of the first row, and the language key
+    press(*first)
+    d.find("^q$", among=("text",))
+    press(*globe)
+    time.sleep(1)
+    d.shot("arabic-keys")
+    press(*first)
+    d.show()
+    d.find("[\u0600-\u06ff]", among=("text",))
+    press(*globe)
 
 
 def kept(d):

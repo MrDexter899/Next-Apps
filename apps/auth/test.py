@@ -16,7 +16,9 @@ def main(d):
     d.show()
     if d.has("^OK$|^Unlock$"):
         d.tap("^OK$|^Unlock$")
-    d.find("^Deno$|Deno", wait=30)
+    if d.has("Setup completed", 5):
+        d.tap("btnNext|^Next$|^Finish$")
+    d.find("Deno", wait=30)
     d.shot("codes")
     if "android.permission.INTERNET" in d.sh(f"dumpsys package {d.package}"):
         raise AssertionError("Next Auth has internet access")

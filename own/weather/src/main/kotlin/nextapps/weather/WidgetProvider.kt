@@ -39,12 +39,12 @@ class WidgetProvider : AppWidgetProvider() {
             if (weather != null) {
                 val side = context.resources.getStringArray(R.array.directions)[Parse.eighth(weather.windFrom)]
                 views.setImageViewResource(R.id.icon, Parse.icon(weather.code, weather.isDay))
-                views.setTextViewText(R.id.temp, "${weather.temp}\u00b0")
-                views.setTextViewText(R.id.wind, context.getString(R.string.wind, weather.wind, side, Parse.arrow(weather.windFrom)))
-                views.setTextViewText(R.id.humidity, context.getString(R.string.humidity, weather.humidity))
+                views.setTextViewText(R.id.temp, Parse.degrees(weather.temp))
+                views.setTextViewText(R.id.wind, Parse.digits(context.getString(R.string.wind, weather.wind, side, Parse.arrow(weather.windFrom))))
+                views.setTextViewText(R.id.humidity, Parse.digits(context.getString(R.string.humidity, weather.humidity)))
                 views.setTextViewText(
                     R.id.updated,
-                    context.getString(R.string.updated, DateFormat.getTimeFormat(context).format(Date(store.time)))
+                    Parse.digits(context.getString(R.string.updated, DateFormat.getTimeFormat(context).format(Date(store.time))))
                 )
                 val locale = context.resources.configuration.locales[0] ?: Locale.getDefault()
                 for (i in DAY.indices) {
@@ -53,8 +53,8 @@ class WidgetProvider : AppWidgetProvider() {
                     if (day == null) continue
                     views.setTextViewText(DAY[i], day.date.dayOfWeek.getDisplayName(TextStyle.SHORT, locale))
                     views.setImageViewResource(ICON[i], Parse.icon(day.code, true))
-                    views.setTextViewText(HIGH[i], "${day.high}\u00b0")
-                    views.setTextViewText(LOW[i], "${day.low}\u00b0")
+                    views.setTextViewText(HIGH[i], Parse.degrees(day.high))
+                    views.setTextViewText(LOW[i], Parse.degrees(day.low))
                 }
             }
             views.setOnClickPendingIntent(

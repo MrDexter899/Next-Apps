@@ -9,6 +9,7 @@ def main(d):
     d.show()
     d.shot("link")
     d.launch()
+    if d.has("Keep Android Open", 5): d.tap("^OK$")
     if d.has("Search", 5): d.tap("Search")
     d.type("big buck bunny")
     d.key("KEYCODE_ENTER")

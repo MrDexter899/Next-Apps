@@ -21,7 +21,9 @@ def main(d):
         f = pathlib.Path(t) / NAME
         subprocess.run([sys.executable, "-c", code, str(f)], check=True)
         d.push(f, NAME)
-    d.tap("open_database_button")
+    for _ in range(4):  # the first taps may only close the hints of a first start
+        d.tap("open_database_button")
+        if d.has(f"^{NAME}$|Show roots", 6): break
     d.pick(NAME)
     unlock(d)
     d.shot("vault-open")

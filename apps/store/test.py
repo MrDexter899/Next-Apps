@@ -43,7 +43,12 @@ def main(d):
     web.serve(folder / "site", PORT)
     d.grant("POST_NOTIFICATIONS")
     d.sh(f"appops set {d.package} REQUEST_INSTALL_PACKAGES allow", check=False)
-    d.launch(); d.show(); d.shot("first")
+    d.sh(f"dumpsys deviceidle whitelist +{d.package}", check=False)
+    d.launch(); d.show()
+    for _ in range(4):
+        if not d.has("Setup: Permissions", 3): break
+        d.tap("^Ignore$|Let's go"); time.sleep(1)
+    d.show(); d.shot("first")
     d.sh(f"am start -W -a android.intent.action.VIEW -d 'fdroidrepo://10.0.2.2:{PORT}/fdroid/repo?fingerprint={mark}' {d.package}")
     time.sleep(4); d.show(); d.shot("add-source")
 

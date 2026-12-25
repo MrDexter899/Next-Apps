@@ -43,6 +43,12 @@ object Parse {
         )
     }
 
+    /** The mark in front keeps the minus on the left side in Arabic too. */
+    fun degrees(value: Int): String = "\u200E$value\u00b0"
+
+    /** One kind of digits everywhere, whatever the phone's language does. */
+    fun digits(text: String): String = text.map { if (it in '\u0660'..'\u0669') '0' + (it - '\u0660') else it }.joinToString("")
+
     /** Which of the eight directions, 0 = north, clockwise. */
     fun eighth(degrees: Int): Int = Math.floorMod((degrees / 45.0).roundToInt(), 8)
 

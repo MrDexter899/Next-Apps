@@ -39,7 +39,9 @@
    "to": "<string name=\"app_name\" translatable=\"false\">$label</string>"
   }
  ],
- "sharedAuthorities": [],
+ "sharedAuthorities": [
+  "androidx.car.app.connection"
+ ],
  "rename": {
   "word": "Metrolist",
   "keep": [

@@ -37,6 +37,11 @@
    "file": "app/src/main/java/helium314/keyboard/latin/utils/SubtypeSettings.kt",
    "regex": "val subtypes = systemLocales\\.mapNotNull \\{",
    "to": "// Next: English and Arabic are always there from the first start\n        val subtypes = (systemLocales + listOf(Locale.US, Locale(\"ar\")).filter { l -> systemLocales.none { it.language == l.language } }).mapNotNull {"
+  },
+  {
+   "file": "app/src/main/java/helium314/keyboard/latin/settings/Defaults.kt",
+   "find": "PREF_SHOW_LANGUAGE_SWITCH_KEY = false",
+   "to": "PREF_SHOW_LANGUAGE_SWITCH_KEY = true"
   }
  ],
  "rename": {

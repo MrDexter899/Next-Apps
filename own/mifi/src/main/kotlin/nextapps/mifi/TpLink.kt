@@ -28,8 +28,8 @@ class TpLink private constructor(private val link: Link, private val challenge: 
     private var token = ""
     private var hash = ""
     private var seq = 0L
-    private var key = ""
-    private var iv = ""
+    private var aesKey = ""
+    private var aesIv = ""
     private val encrypted = challenge.has("rsaMod")
 
     override fun login(password: String) {
@@ -38,9 +38,9 @@ class TpLink private constructor(private val link: Link, private val challenge: 
         val answer = if (encrypted) {
             hash = md5("admin$password")
             seq = challenge.getString("seqNum").toLong()
-            key = digits()
-            iv = digits()
-            secret(AUTH, body, "key=$key&iv=$iv&")
+            aesKey = digits()
+            aesIv = digits()
+            secret(AUTH, body, "key=$aesKey&iv=$aesIv&")
         } else {
             plain(link, AUTH, body, wrapped)
         }
@@ -98,7 +98,7 @@ class TpLink private constructor(private val link: Link, private val challenge: 
     }
 
     private fun aes(mode: Int, data: ByteArray): ByteArray = Cipher.getInstance("AES/CBC/PKCS5Padding").run {
-        init(mode, SecretKeySpec(key.toByteArray(), "AES"), IvParameterSpec(iv.toByteArray()))
+        init(mode, SecretKeySpec(aesKey.toByteArray(), "AES"), IvParameterSpec(aesIv.toByteArray()))
         doFinal(data)
     }
 
