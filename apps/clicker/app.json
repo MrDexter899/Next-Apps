@@ -1,0 +1,28 @@
+{
+ "id": "clicker",
+ "name": "Next Clicker",
+ "package": "nextapps.clicker",
+ "summary": "Repeats taps and swipes, and can wait for a picture on the screen.",
+ "licence": "GPL-3.0",
+ "upstream": {
+  "repo": "Nain57/Smart-AutoClicker",
+  "name": "Klick'r",
+  "author": "Kevin Buzeau",
+  "version": "4.1.2",
+  "tag": "4.1.2",
+  "tagPattern": "(\\d+\\.\\d+\\.\\d+)",
+  "commit": "699bff818519bc418addb7f0bdad5fbfb6c3f720"
+ },
+ "module": ":smartautoclicker",
+ "classpath": "fDroidReleaseRuntimeClasspath",
+ "task": ":smartautoclicker:assembleFDroidRelease",
+ "apk": "outputs/apk/fDroid/release/",
+ "java": "21",
+ "images": [
+  "mipmap/ic_smart_auto_clicker*",
+  "drawable/ic_smart_auto_clicker*"
+ ],
+ "strings": {
+  "app_name": "$label"
+ }
+}

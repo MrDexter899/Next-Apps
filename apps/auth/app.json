@@ -1,0 +1,56 @@
+{
+ "id": "auth",
+ "name": "Next Auth",
+ "package": "nextapps.auth",
+ "summary": "Two-step login codes. No internet.",
+ "licence": "GPL-3.0",
+ "upstream": {
+  "repo": "beemdevelopment/Aegis",
+  "name": "Aegis Authenticator",
+  "author": "Beem Development",
+  "version": "3.4.3",
+  "tag": "v3.4.3",
+  "tagPattern": "v(\\d+\\.\\d+(?:\\.\\d+)?)",
+  "commit": "d6f4e5925a97e4e91593f1542085eae03432a759"
+ },
+ "noInternet": true,
+ "hold": "always",
+ "key": "vault",
+ "module": ":app",
+ "classpath": "releaseRuntimeClasspath",
+ "task": ":app:assembleRelease",
+ "apk": "app/build/outputs/apk/release/",
+ "java": "21",
+ "images": [
+  "mipmap/ic_launcher*",
+  "drawable/ic_aegis_*"
+ ],
+ "strings": {
+  "app_name": "$label",
+  "app_name_full": "$label"
+ },
+ "edits": [
+  {
+   "file": "app/build.gradle",
+   "find": "def fileProviderAuthority = \"${packageName}.fileprovider\"",
+   "to": "def fileProviderAuthority = \"$package.fileprovider\""
+  },
+  {
+   "file": "app/build.gradle",
+   "find": "title: \"Aegis\",",
+   "to": "title: \"$label\","
+  }
+ ],
+ "palette": [
+  {
+   "file": "app/src/main/res/values/colors.xml",
+   "name": "md_theme_light_{}",
+   "tone": "light"
+  },
+  {
+   "file": "app/src/main/res/values/colors.xml",
+   "name": "md_theme_dark_{}",
+   "tone": "dark"
+  }
+ ]
+}

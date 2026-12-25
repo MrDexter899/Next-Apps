@@ -1,0 +1,70 @@
+{
+ "id": "tube",
+ "name": "Next Tube",
+ "package": "nextapps.tube",
+ "summary": "Watches YouTube without an account or ads.",
+ "licence": "GPL-3.0",
+ "upstream": {
+  "repo": "TeamNewPipe/NewPipe",
+  "name": "NewPipe",
+  "author": "Team NewPipe",
+  "version": "0.29.3",
+  "tag": "v0.29.3",
+  "tagPattern": "v(\\d+\\.\\d+\\.\\d+)",
+  "commit": "8e15d04efea1285839c9e1f9fcd0792d8476770b"
+ },
+ "module": ":app",
+ "classpath": "releaseRuntimeClasspath",
+ "task": ":app:assembleRelease",
+ "apk": "app/build/outputs/apk/release/",
+ "java": "21",
+ "images": [
+  "mipmap/ic_launcher*",
+  "mipmap/newpipe_tv_banner",
+  "drawable/splash_foreground"
+ ],
+ "colors": {
+  "values": {
+   "light_youtube_primary_color": "#1F4A5A",
+   "light_youtube_dark_color": "#0C222C",
+   "dark_youtube_primary_color": "#1F4A5A",
+   "dark_youtube_dark_color": "#0C222C"
+  }
+ },
+ "edits": [
+  {
+   "file": "app/build.gradle.kts",
+   "find": "resValue(\"string\", \"app_name\", \"NewPipe\")",
+   "to": "resValue(\"string\", \"app_name\", \"$label\")"
+  },
+  {
+   "file": "app/build.gradle.kts",
+   "regex": "^\\s*implementation\\(libs\\.acra\\.core\\)\\n",
+   "to": ""
+  },
+  {
+   "file": "app/src/main/java/org/schabi/newpipe/error/AcraReportSender.java",
+   "delete": true
+  },
+  {
+   "file": "app/src/main/java/org/schabi/newpipe/error/AcraReportSenderFactory.java",
+   "delete": true
+  },
+  {
+   "file": "app/src/main/java/org/schabi/newpipe/App.kt",
+   "regex": "^import org\\.acra\\.[^\\n]*\\n",
+   "to": "",
+   "count": 3
+  },
+  {
+   "file": "app/src/main/java/org/schabi/newpipe/App.kt",
+   "find": "        initACRA()\n",
+   "to": ""
+  },
+  {
+   "file": "app/src/main/java/org/schabi/newpipe/App.kt",
+   "regex": "    protected fun initACRA\\(\\) \\{.*?init\\(this, acraConfig\\)\\n    \\}\\n",
+   "to": ""
+  }
+ ]
+}

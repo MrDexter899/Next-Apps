@@ -1,0 +1,42 @@
+{
+ "id": "video",
+ "name": "Next Video",
+ "package": "nextapps.video",
+ "summary": "Plays the videos on the phone.",
+ "licence": "GPL-3.0",
+ "upstream": {
+  "repo": "anilbeesetti/nextplayer",
+  "name": "Next Player",
+  "author": "Anil Kumar Beesetti",
+  "version": "0.22.0",
+  "tag": "v0.22.0",
+  "tagPattern": "v(\\d+\\.\\d+\\.\\d+)",
+  "commit": "5197261f28d4eefd6ce6bb0520f0376c3651c857"
+ },
+ "module": ":app",
+ "classpath": "releaseRuntimeClasspath",
+ "task": ":app:assembleRelease",
+ "apk": "app/build/outputs/apk/release/",
+ "java": "21",
+ "images": [
+  "mipmap/ic_launcher*",
+  "drawable/ic_launcher*",
+  "drawable/ic_splash",
+  "drawable/tv_banner"
+ ],
+ "strings": {
+  "app_name": "$label"
+ },
+ "palette": [
+  {
+   "file": "core/ui/src/main/java/dev/anilbeesetti/nextplayer/core/ui/theme/Color.kt",
+   "name": "{}Light",
+   "tone": "light"
+  },
+  {
+   "file": "core/ui/src/main/java/dev/anilbeesetti/nextplayer/core/ui/theme/Color.kt",
+   "name": "{}Dark",
+   "tone": "dark"
+  }
+ ]
+}

@@ -24,6 +24,12 @@ jobs:
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL && df -h /
       - name: Fetch the original and add the Next changes
         run: tools/prepare.py "$APP" --channel "$CHANNEL" --out work ${COMMIT:+--tag "$TAG" --commit "$COMMIT"}
+      - name: Which Flutter does the original want
+        id: flutter
+        run: if [ -f work/src/.fvmrc ]; then echo "version=$(jq -r .flutter work/src/.fvmrc)" >> "$GITHUB_OUTPUT"; fi
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        if: steps.flutter.outputs.version != ''
+        with: { flutter-version: "${{ steps.flutter.outputs.version }}" }
       - name: Build
         run: tools/build.sh work
       - name: Report

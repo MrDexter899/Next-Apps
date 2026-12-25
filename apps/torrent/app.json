@@ -1,0 +1,112 @@
+{
+ "id": "torrent",
+ "name": "Next Torrent",
+ "package": "nextapps.torrent",
+ "summary": "Downloads torrents.",
+ "licence": "GPL-3.0",
+ "upstream": {
+  "repo": "proninyaroslav/libretorrent",
+  "name": "LibreTorrent",
+  "author": "Yaroslav Pronin",
+  "version": "4.1.1",
+  "tag": "4.1.1",
+  "tagPattern": "(\\d+\\.\\d+(?:\\.\\d+)?)",
+  "commit": "ae96f20b9852d2140fd704a3f2451ed7679e35a0"
+ },
+ "module": ":app",
+ "classpath": "baseReleaseRuntimeClasspath",
+ "task": ":app:assembleBaseRelease",
+ "apk": "outputs/apk/base/release/",
+ "java": "21",
+ "images": [
+  "mipmap/ic_launcher*",
+  "drawable/ic_launcher*",
+  "drawable/ic_banner"
+ ],
+ "strings": {
+  "app_name": "$label"
+ },
+ "edits": [
+  {
+   "file": "app/build.gradle",
+   "regex": "^\\s*implementation libs\\.acra\\.\\w+\\n",
+   "to": "",
+   "count": 2
+  },
+  {
+   "file": "app/src/main/java/org/proninyaroslav/libretorrent/MainApplication.java",
+   "regex": "^import org\\.acra\\.[^\\n]*\\n",
+   "to": "",
+   "count": 5
+  },
+  {
+   "file": "app/src/main/java/org/proninyaroslav/libretorrent/MainApplication.java",
+   "regex": "        CoreConfigurationBuilder builder.*?ACRA\\.init\\(this, builder\\);\\n",
+   "to": ""
+  },
+  {
+   "file": "app/src/main/java/org/proninyaroslav/libretorrent/core/utils/Utils.java",
+   "regex": "^import org\\.acra\\.[^\\n]*\\n",
+   "to": "",
+   "count": 2
+  },
+  {
+   "file": "app/src/main/java/org/proninyaroslav/libretorrent/core/utils/Utils.java",
+   "regex": "        if \\(comment != null\\) \\{\\s*ACRA.*?handleSilentException\\(error\\);",
+   "to": "        android.util.Log.e(\"NextTorrent\", String.valueOf(comment), error);"
+  },
+  {
+   "file": "app/src/main/java/org/proninyaroslav/libretorrent/ui/errorreport/ErrorReportDialog.java",
+   "regex": "^import org\\.acra\\.[^\\n]*\\n",
+   "to": "",
+   "count": 2
+  },
+  {
+   "file": "app/src/main/java/org/proninyaroslav/libretorrent/ui/errorreport/ErrorReportDialog.java",
+   "regex": "    @Nullable\\n    private CrashReportDialogHelper helper;\\n",
+   "to": ""
+  },
+  {
+   "file": "app/src/main/java/org/proninyaroslav/libretorrent/ui/errorreport/ErrorReportDialog.java",
+   "regex": "        try \\{\\n            if \\(errorReportActivity != null\\) \\{\\n                helper = .*?helper = null;\\n        \\}\\n",
+   "to": ""
+  },
+  {
+   "file": "app/src/main/java/org/proninyaroslav/libretorrent/ui/errorreport/ErrorReportDialog.java",
+   "find": "exception == null ? getStackTrace(helper) : null",
+   "to": "(String) null"
+  },
+  {
+   "file": "app/src/main/java/org/proninyaroslav/libretorrent/ui/errorreport/ErrorReportDialog.java",
+   "regex": "if \\(helper != null\\) \\{\\s*helper\\.sendCrash\\(comment, null\\);\\s*\\} else \\{\\s*(Utils\\.reportError\\(exception, comment\\);)\\s*\\}",
+   "to": "\\1"
+  },
+  {
+   "file": "app/src/main/java/org/proninyaroslav/libretorrent/ui/errorreport/ErrorReportDialog.java",
+   "regex": "        if \\(helper != null\\) \\{\\s*helper\\.cancelReports\\(\\);\\s*(if \\(errorReportActivity != null\\) \\{\\s*errorReportActivity\\.finish\\(\\);\\s*\\})\\s*\\}",
+   "to": "        \\1"
+  },
+  {
+   "file": "app/src/main/java/org/proninyaroslav/libretorrent/ui/errorreport/ErrorReportDialog.java",
+   "regex": "    @Nullable\\n    private String getStackTrace\\(.*?\\n    \\}\\n",
+   "to": ""
+  },
+  {
+   "file": "app/src/main/java/org/proninyaroslav/libretorrent/ui/errorreport/ErrorReportDialog.java",
+   "find": "import java.io.IOException;\n",
+   "to": ""
+  }
+ ],
+ "palette": [
+  {
+   "file": "app/src/main/res/values/colors.xml",
+   "name": "md_theme_{}",
+   "tone": "light"
+  },
+  {
+   "file": "app/src/main/res/values-night/colors.xml",
+   "name": "md_theme_{}",
+   "tone": "dark"
+  }
+ ]
+}

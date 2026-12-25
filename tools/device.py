@@ -73,6 +73,7 @@ class Device:
         x1, y1, x2, y2 = map(int, re.findall(r"\d+", n["bounds"]))
         self.sh(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
         time.sleep(1.2)
+        self.show()
 
     def type(self, text):
         self.sh("input text '%s'" % text.replace(" ", "%s"))
@@ -93,6 +94,11 @@ class Device:
     def night(self, on):
         self.sh(f"cmd uimode night {'yes' if on else 'no'}")
         time.sleep(1)
+
+    def show(self):
+        """Prints what is on the screen, so a failed test can be understood from the log."""
+        seen = [n.get("text") or n.get("content-desc") for n in self.nodes()]
+        print("  on screen: " + " | ".join(s.replace("\n", " ")[:60] for s in seen if s)[:1500], flush=True)
 
     def shot(self, name):
         (self.shots / f"{name}.png").write_bytes(self.adb("exec-out", "screencap", "-p", text=False))

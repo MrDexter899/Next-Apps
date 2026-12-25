@@ -27,6 +27,18 @@ def run(*cmd, cwd=None):
     subprocess.run(cmd, cwd=cwd, check=True)
 
 
+def fill(edits, label, channel):
+    """Puts the app's label and the store's own address and fingerprint into the edits."""
+    text = json.dumps(edits).replace("$label", label)
+    if "$fingerprint" in text:
+        f = ROOT / "trust/source-fingerprint.txt"
+        known = f.read_text().strip() if f.exists() else ""
+        if channel == "release" and not re.fullmatch(r"[0-9A-F]{64}", known):
+            raise SystemExit("the store needs trust/source-fingerprint.txt first, see docs/KEYS.md")
+        text = text.replace("$fingerprint", known)
+    return json.loads(text)
+
+
 def fetch(up, dest):
     """Checks out one commit by its full id, so a moved tag can never swap the code."""
     if not re.fullmatch(r"[0-9a-f]{40}", up["commit"]):
@@ -65,18 +77,62 @@ def apply_edits(edits, src):
         path.write_text(new)
 
 
-def remove_originals(names, src):
-    """Deletes the original icon and logo files, so they cannot end up in the app."""
-    for name in names:
-        kind, base = name.split("/")
+def replace_images(patterns, src, app):
+    """Swaps every original icon and logo for ours. Returns the resources to write, as (kind, name)."""
+    found = set()
+    for pattern in patterns:
+        kind, base = pattern.split("/")
         hits = [f for f in src.glob(f"**/res/{kind}*/{base}.*") if "/build/" not in str(f)]
         if not hits:
-            raise DoesNotFit(f"original image {name} not found")
+            raise DoesNotFit(f"original image {pattern} not found")
         for f in hits:
+            found.add((kind, f.name.split(".")[0]))
             f.unlink()
+    return sorted(found)
 
 
-def overlay(cfg, dest, channel):
+def replace_files(patterns, src, app):
+    """Swaps pictures that are not Android resources (Flutter and Compose files) in place."""
+    icons = ROOT / "look/icons" / app
+    for pattern in patterns:
+        hits = list(src.glob(pattern))
+        if not hits:
+            raise DoesNotFit(f"original picture {pattern} not found")
+        for f in hits:
+            shutil.copy(icons / ("foreground.xml" if f.suffix == ".xml" else "icon.png"), f)
+
+
+def palette(cfg, src, res):
+    """Family colours for apps that keep their colours in files with Material role names."""
+    if not cfg.get("palette"):
+        return
+    roles = json.loads((ROOT / "look/colors.json").read_text())
+    for item in cfg["palette"]:
+        tone, pattern = roles[item["tone"]], item["name"]
+        path = src / item["file"]
+        if not path.exists():
+            raise DoesNotFit(f"{item['file']} is gone")
+        text, used, out = path.read_text(), 0, []
+        for role, value in tone.items():
+            name = pattern.replace("{Role}", role[0].upper() + role[1:]).replace("{}", role)
+            if path.suffix == ".kt":
+                text, n = re.subn(rf"(val {name} = Color\((?:color = )?)0x[0-9A-Fa-f]{{8}}", rf"\g<1>0xFF{value[1:]}", text)
+            else:
+                n = text.count(f'name="{name}"')
+                if n: out.append((name, value))
+            used += n
+        if used < 5:
+            raise DoesNotFit(f"{item['file']}: the colour names changed")
+        if path.suffix == ".kt":
+            path.write_text(text)
+        else:
+            folder = res / path.parent.name
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / f"next_palette_{item['tone']}.xml").write_text(
+                "<resources>\n" + "".join(f'  <color name="{k}">{v}</color>\n' for k, v in out) + "</resources>\n")
+
+
+def overlay(cfg, dest, channel, images, src):
     app, res = cfg["id"], dest / "res"
     icons = ROOT / "look" / "icons" / app
     label = cfg["name"] + (" TEST" if channel == "test" else "")
@@ -88,18 +144,21 @@ def overlay(cfg, dest, channel):
     adaptive = (f'<adaptive-icon {ANDROID}><background android:drawable="@drawable/next_icon_background"/>'
                 '<foreground android:drawable="@drawable/next_icon_foreground"/>'
                 '<monochrome android:drawable="@drawable/next_icon_monochrome"/></adaptive-icon>\n')
-    for name in ["mipmap/next_icon"] + cfg.get("icons", []):
-        kind, base = name.split("/")
-        for folder, body in ((f"{kind}-anydpi-v26", adaptive), (f"{kind}-xxxhdpi", None)):
-            (res / folder).mkdir(exist_ok=True)
-            target = res / folder / base
-            if body:
-                target.with_suffix(".xml").write_text(body)
-            else:
-                shutil.copy(icons / "icon.png", target.with_suffix(".png"))
-    for name in cfg.get("logos", []):
-        base = name.split("/")[1]
-        shutil.copy(icons / "foreground.xml", res / "drawable" / f"{base}.xml")
+    for kind, base in [("mipmap", "next_icon")] + images:
+        (res / kind).mkdir(exist_ok=True)
+        if "background" in base:
+            shutil.copy(ROOT / "look/ic_background.xml", res / kind / f"{base}.xml")
+        elif "foreground" in base:
+            shutil.copy(icons / "foreground.xml", res / kind / f"{base}.xml")
+        elif re.search("monochrome|notification|quicksettings", base):
+            shutil.copy(icons / "monochrome.xml", res / kind / f"{base}.xml")
+        elif kind == "mipmap":
+            (res / "mipmap-anydpi-v26" / f"{base}.xml").write_text(adaptive)
+            (res / "mipmap-xxxhdpi").mkdir(exist_ok=True)
+            shutil.copy(icons / "icon.png", res / "mipmap-xxxhdpi" / f"{base}.png")
+        else:
+            (res / f"{kind}-nodpi").mkdir(exist_ok=True)
+            shutil.copy(icons / "icon.png", res / f"{kind}-nodpi" / f"{base}.png")
 
     up = cfg.get("upstream")
     if up:
@@ -127,6 +186,11 @@ def overlay(cfg, dest, channel):
     (res / "values-ar/next_strings.xml").write_text(strings([
         ("next_about_title", "عن التطبيق"), ("next_about_body", ar),
         ("next_about_open_original", "افتح المشروع الأصلي"), ("next_about_open_source", "كود النسخة دي")]))
+    for name in cfg.get("stringsEverywhere", []):
+        for f in src.glob("**/res/values-*/*.xml"):
+            if f'name="{name}"' in f.read_text(errors="replace") and "/build/" not in str(f):
+                (res / f.parent.name).mkdir(exist_ok=True)
+                (res / f.parent.name / f"next_{name}.xml").write_text(strings([(name, label)]))
     for folder, colours in cfg.get("colors", {}).items():
         (res / folder).mkdir(exist_ok=True)
         (res / folder / "next_colors.xml").write_text(
@@ -155,6 +219,11 @@ def main():
     a.add_argument("--out", required=True); a.add_argument("--tag"); a.add_argument("--commit")
     a = a.parse_args()
     cfg, out = load(a.app), pathlib.Path(a.out).resolve()
+    test = a.channel == "test"
+    cfg = json.loads(json.dumps(cfg).replace("$package", cfg["package"] + (".test" if test else ""))
+                     .replace("$flutterPlatforms", "android-arm64,android-x64" if test else "android-arm64")
+                     .replace("$x64", "-Px64" if test else ""))
+    label, images = cfg["name"] + (" TEST" if a.channel == "test" else ""), []
     up = cfg.get("upstream")
     if up and a.commit:
         up.update(tag=a.tag, commit=a.commit, version=version_of(up, a.tag))
@@ -163,21 +232,22 @@ def main():
         src = out / "src"
         fetch(up, src)
         try:
-            apply_edits(cfg.get("edits", []), src)
-            remove_originals(cfg.get("icons", []) + cfg.get("logos", []), src)
+            apply_edits(fill(cfg.get("edits", []), label, a.channel), src)
+            replace_files(cfg.get("pictures", []), src, cfg["id"])
+            images = replace_images(cfg.get("images", []), src, cfg["id"])
+            palette(cfg, src, out / "overlay/res")
         except DoesNotFit as e:
             print(f"DOES NOT FIT: {cfg['name']} {up['version']}: {e}", file=sys.stderr)
             (out / "does-not-fit.txt").write_text(str(e))
             raise SystemExit(3)
     else:
         src = ROOT / "own"
-    overlay(cfg, out / "overlay", a.channel)
+    overlay(cfg, out / "overlay", a.channel, images, src)
     config = {
         "module": cfg["module"], "package": cfg["package"] + (".test" if a.channel == "test" else ""),
         "codeStep": cfg.get("codeStep", 10), "revision": cfg.get("revision", 0),
         "abis": ["arm64-v8a"] + (["x86_64"] if a.channel == "test" else []),
-        "placeholders": {k: v.replace("$label", cfg["name"] + (" TEST" if a.channel == "test" else ""))
-                         for k, v in cfg.get("placeholders", {}).items()},
+        "placeholders": {k: v.replace("$label", label) for k, v in cfg.get("placeholders", {}).items()},
         "classpath": cfg["classpath"], "overlay": str(out / "overlay"),
     }
     (out / "config.json").write_text(json.dumps(config, indent=1))

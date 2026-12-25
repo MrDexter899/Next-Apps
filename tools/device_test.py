@@ -13,6 +13,7 @@ cfg = json.loads((ROOT / "apps" / a.app / "app.json").read_text())
 d = Device(cfg["package"] + ".test", a.shots)
 spec = importlib.util.spec_from_file_location("app_test", ROOT / "apps" / a.app / "test.py")
 mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+mod.ROOT, mod.OLD, mod.APK = ROOT, a.old, a.apk
 failed = []
 
 
@@ -33,14 +34,14 @@ def update():
 
 
 def arabic():
-    d.language("ar"); d.launch(); d.shot("arabic")
+    d.language("ar"); d.launch(); d.shot("arabic"); d.show()
     mod.arabic(d)
 
 
 d.sh("settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0")
 d.adb("logcat", "-c")
 step("install", lambda: d.install(a.old or a.apk))
-step("open", lambda: (d.launch(), d.shot("english")))
+step("open", lambda: (d.launch(), d.shot("english"), d.show()))
 step("main job", lambda: mod.main(d))
 step("update keeps data", update)
 step("arabic", arabic)

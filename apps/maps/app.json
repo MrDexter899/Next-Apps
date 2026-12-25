@@ -1,0 +1,33 @@
+{
+ "id": "maps",
+ "name": "Next Maps",
+ "package": "nextapps.maps",
+ "summary": "Maps and directions without internet.",
+ "licence": "Apache-2.0",
+ "upstream": {
+  "repo": "organicmaps/organicmaps",
+  "name": "Organic Maps",
+  "author": "the Organic Maps contributors",
+  "version": "2026.12.23-1",
+  "tag": "2026.12.23-1-android",
+  "tagPattern": "(\\d{4}\\.\\d\\d\\.\\d\\d-\\d+)-android",
+  "commit": "49992715a55ac2c86ff2717d8044eec70e792b59",
+  "submodules": true,
+  "depth": 128
+ },
+ "dir": "android",
+ "module": ":app",
+ "classpath": "fdroidReleaseRuntimeClasspath",
+ "task": "-Parm64 $x64 :app:assembleFdroidRelease",
+ "apk": "outputs/apk/fdroid/release/",
+ "java": "21",
+ "images": [
+  "mipmap/ic_launcher*",
+  "drawable/ic_launcher*",
+  "drawable/logo",
+  "drawable/ic_splash*"
+ ],
+ "strings": {
+  "app_name": "$label"
+ }
+}

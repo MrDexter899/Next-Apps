@@ -1,0 +1,58 @@
+{
+ "id": "store",
+ "name": "Next Store",
+ "package": "nextapps.store",
+ "summary": "Installs and updates the Next family.",
+ "licence": "GPL-3.0",
+ "upstream": {
+  "repo": "NeoApplications/Neo-Store",
+  "name": "Neo Store",
+  "author": "NeoApplications",
+  "version": "1.3.3",
+  "tag": "1.3.3",
+  "tagPattern": "(\\d+\\.\\d+\\.\\d+)",
+  "commit": "37f8ee314be6d1def7af11b0af5b85a10680645c"
+ },
+ "module": ":",
+ "classpath": "releaseRuntimeClasspath",
+ "task": ":assembleRelease",
+ "apk": "build/outputs/apk/release/",
+ "java": "21",
+ "images": [
+  "mipmap/ic_launcher*",
+  "drawable/ic_launcher*"
+ ],
+ "edits": [
+  {
+   "file": "build.gradle.kts",
+   "find": "\"application_name\", \"Neo Store\")",
+   "to": "\"application_name\", \"$label\")"
+  },
+  {
+   "file": "src/main/kotlin/com/machiav3lli/fdroid/data/database/entity/Repository.kt",
+   "regex": "val defaultRepositories = listOf\\([^)]*\\)",
+   "to": "val defaultRepositories = listOf(\n            defaultRepository(\"https://mrdexter899.github.io/Next-Apps/fdroid/repo\", \"Next Apps\", \"The only source of this store.\", 21, true, \"$fingerprint\", \"\"),\n        )"
+  },
+  {
+   "file": "src/main/kotlin/com/machiav3lli/fdroid/data/database/entity/Repository.kt",
+   "regex": "val (addedReposV\\d+) = listOf\\([^)]*\\)",
+   "to": "val \\1 = emptyList<Repository>()",
+   "count": 18
+  },
+  {
+   "file": "src/main/kotlin/com/machiav3lli/fdroid/data/database/DatabaseX.kt",
+   "find": "(defaultRepositories + loadPresetRepos())",
+   "to": "defaultRepositories"
+  },
+  {
+   "file": "src/main/kotlin/com/machiav3lli/fdroid/data/content/Preferences.kt",
+   "regex": "(\"rb_provider\", Value\\.EnumerationValue\\(\\s*Preferences\\.RBProvider\\.)IzzyOnDroid",
+   "to": "\\1None"
+  },
+  {
+   "file": "src/main/kotlin/com/machiav3lli/fdroid/data/content/Preferences.kt",
+   "regex": "(\"dlstats_provider\", Value\\.EnumerationValue\\(\\s*Preferences\\.DLStatsProvider\\.)IzzyOnDroid",
+   "to": "\\1None"
+  }
+ ]
+}

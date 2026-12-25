@@ -1,0 +1,42 @@
+{
+ "id": "keyboard",
+ "name": "Next Keyboard",
+ "package": "nextapps.keyboard",
+ "summary": "Arabic and English keyboard without internet.",
+ "licence": "GPL-3.0",
+ "upstream": {
+  "repo": "HeliBorg/HeliBoard",
+  "name": "HeliBoard",
+  "author": "Helium314 and the HeliBoard contributors",
+  "version": "4.2",
+  "tag": "v4.2",
+  "tagPattern": "v(\\d+\\.\\d+(?:\\.\\d+)?)",
+  "commit": "0c60dffb03a4e2e7a37cb82210f5299f93c03979"
+ },
+ "noInternet": true,
+ "hold": "always",
+ "module": ":app",
+ "classpath": "releaseRuntimeClasspath",
+ "task": ":app:assembleRelease",
+ "apk": "app/build/outputs/apk/release/",
+ "java": "17",
+ "images": [
+  "mipmap/ic_launcher*",
+  "drawable/ic_launcher*"
+ ],
+ "strings": {
+  "english_ime_name": "$label",
+  "spell_checker_service_name": "$label",
+  "ime_settings": "$label",
+  "android_spell_checker_settings": "$label",
+  "gesture_data_provider_authority": "$package.provider",
+  "clipboard_provider_authority": "$package.clipprovider"
+ },
+ "edits": [
+  {
+   "file": "app/src/main/java/helium314/keyboard/latin/utils/SubtypeSettings.kt",
+   "regex": "val subtypes = systemLocales\\.mapNotNull \\{",
+   "to": "// Next: English and Arabic are always there from the first start\n        val subtypes = (systemLocales + listOf(Locale.US, Locale(\"ar\")).filter { l -> systemLocales.none { it.language == l.language } }).mapNotNull {"
+  }
+ ]
+}

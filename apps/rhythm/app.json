@@ -1,0 +1,45 @@
+{
+ "id": "rhythm",
+ "name": "Next Rhythm",
+ "package": "nextapps.rhythm",
+ "summary": "Plays the music on the phone.",
+ "licence": "GPL-3.0",
+ "upstream": {
+  "repo": "cromaguy/Rhythm",
+  "name": "Rhythm",
+  "author": "Anjishnu Nandi (cromaguy)",
+  "version": "5.7.521.1434",
+  "tag": "v5.7.521.1434-stable",
+  "tagPattern": "v(\\d+\\.\\d+\\.\\d+\\.\\d+)-stable",
+  "commit": "a5d230d5fe7dfb4b056a8158357bed826f0a84ea"
+ },
+ "module": ":app",
+ "classpath": "fdroidReleaseRuntimeClasspath",
+ "task": ":app:assembleFdroidRelease",
+ "apk": "outputs/apk/fdroid/release/",
+ "java": "21",
+ "codeStep": 1,
+ "images": [
+  "mipmap/ic_launcher*",
+  "drawable/ic_launcher*",
+  "drawable/rhythm_logo",
+  "drawable/rhythm_splash_logo"
+ ],
+ "strings": {
+  "app_name": "$label"
+ },
+ "stringsEverywhere": [
+  "app_name"
+ ],
+ "dropPermissions": [
+  "android.permission.REQUEST_INSTALL_PACKAGES"
+ ],
+ "edits": [
+  {
+   "file": "app/src/main/AndroidManifest.xml",
+   "regex": "android:label=\"Rhythm (Lyrics|Cookie|Stats)\"",
+   "to": "android:label=\"$label \\1\"",
+   "count": 3
+  }
+ ]
+}
