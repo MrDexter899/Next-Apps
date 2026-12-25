@@ -28,7 +28,7 @@
   "drawable/ic_launcher*",
   "drawable/banner"
  ],
- "pictures": [
+ "symbols": [
   "app/assets/img/logo-*.png"
  ],
  "dropPermissions": [

@@ -91,7 +91,7 @@ def replace_images(patterns, src, app):
     return sorted(found)
 
 
-def replace_files(patterns, src, app):
+def replace_files(patterns, src, app, png="icon.png"):
     """Swaps pictures that are not Android resources (Flutter and Compose files) in place."""
     icons = ROOT / "look/icons" / app
     for pattern in patterns:
@@ -99,7 +99,7 @@ def replace_files(patterns, src, app):
         if not hits:
             raise DoesNotFit(f"original picture {pattern} not found")
         for f in hits:
-            shutil.copy(icons / ("foreground.xml" if f.suffix == ".xml" else "icon.png"), f)
+            shutil.copy(icons / ("foreground.xml" if f.suffix == ".xml" else png), f)
 
 
 def palette(cfg, src, res):
@@ -269,6 +269,7 @@ def main():
         try:
             apply_edits(fill(cfg.get("edits", []), label, a.channel), src)
             replace_files(cfg.get("pictures", []), src, cfg["id"])
+            replace_files(cfg.get("symbols", []), src, cfg["id"], "symbol.png")
             images = replace_images(cfg.get("images", []), src, cfg["id"])
             rename(cfg, src, label)
             palette(cfg, src, out / "overlay/res")

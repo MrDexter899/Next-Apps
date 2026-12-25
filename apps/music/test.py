@@ -1,10 +1,10 @@
-import time
+import re, time
 
 
 def main(d):
     d.grant("POST_NOTIFICATIONS", "READ_MEDIA_AUDIO")
     for _ in range(12):  # the welcome steps
-        n = d.has("^Begin setup$|^Continue$|^Next$|^Skip|^Get started$|^Finish|^Done$|^Not now$", 4)
+        n = d.has("^Begin setup$|^Continue$|^Next$|^Skip|^Get started$|^Finish|^Done$|^Not now$|^No$|^Start listening", 4)
         if not n: break
         d.tap(n)
         time.sleep(1)
@@ -12,13 +12,18 @@ def main(d):
         if d.has("Sentry", 1): raise AssertionError("the question about crash reports is back")
     d.shot("home")
     d.sh(f"am start -W -a android.intent.action.VIEW -d 'https://music.youtube.com/search?q=beethoven' {d.package}")
-    time.sleep(8)
-    d.show()
-    d.shot("search")
+    d.find("beethoven|moonlight|symphony|elise", wait=40, among=("text",))
+    d.show(); d.shot("search")
+    songs = [n for n in d.nodes() if re.search("beethoven|moonlight|symphony|elise", n.get("text", ""), re.I) and not n.get("class", "").endswith("EditText")]
+    if not songs: raise AssertionError("the search found nothing")
+    d.tap(songs[0]); time.sleep(15); d.shot("song")
+    # YouTube often refuses the addresses of GitHub's computers, so playing is only told, not required
+    print("  playing:", "state=3" in d.sh("dumpsys media_session") or "PLAYING" in d.sh("dumpsys media_session"))
 
 
 def kept(d):
     d.show()
+    if d.has("^Begin setup$", 3): raise AssertionError("it forgot the setup")
 
 
 def arabic(d):
