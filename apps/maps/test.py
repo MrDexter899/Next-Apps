@@ -2,9 +2,13 @@ import time
 
 
 def main(d):
-    """Shows a place that another app sends. The small world map is inside the app, so this needs no download."""
+    """Gets the small world map, then shows a place that another app sends."""
     d.sh(f"pm grant {d.package} android.permission.ACCESS_FINE_LOCATION; pm grant {d.package} android.permission.ACCESS_COARSE_LOCATION", check=False)
-    d.show()
+    d.tap("^Download$", among=("text",))
+    for _ in range(40):
+        time.sleep(5)
+        if not d.has("^Download the world|^Cancel$|%$"): break
+    d.show(); d.shot("map")
     d.sh(f"am start -W -a android.intent.action.VIEW -d 'geo:48.8584,2.2945?q=48.8584,2.2945(Example%20Point)' {d.package}")
     time.sleep(6)
     d.show()
