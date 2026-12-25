@@ -24,5 +24,11 @@
  ],
  "strings": {
   "app_name": "$label"
+ },
+ "rename": {
+  "word": "Klick\\\\?'r( Pro)?",
+  "keep": [
+   "billing"
+  ]
  }
 }

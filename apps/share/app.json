@@ -41,5 +41,13 @@
    "to": "android:label=\"$label\"",
    "count": 2
   }
- ]
+ ],
+ "rename": {
+  "word": "LocalSend",
+  "keep": [
+   "^info$",
+   "^link$"
+  ],
+  "json": "app/assets/i18n/*.json"
+ }
 }

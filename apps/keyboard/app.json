@@ -38,5 +38,8 @@
    "regex": "val subtypes = systemLocales\\.mapNotNull \\{",
    "to": "// Next: English and Arabic are always there from the first start\n        val subtypes = (systemLocales + listOf(Locale.US, Locale(\"ar\")).filter { l -> systemLocales.none { it.language == l.language } }).mapNotNull {"
   }
- ]
+ ],
+ "rename": {
+  "word": "HeliBoard( debug)?"
+ }
 }

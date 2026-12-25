@@ -66,5 +66,13 @@
    "regex": "    protected fun initACRA\\(\\) \\{.*?init\\(this, acraConfig\\)\\n    \\}\\n",
    "to": ""
   }
- ]
+ ],
+ "rename": {
+  "word": "NewPipe",
+  "keep": [
+   "privacy",
+   "donation",
+   "website"
+  ]
+ }
 }

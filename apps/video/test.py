@@ -1,6 +1,18 @@
 def main(d):
-    d.shot("main")
+    d.grant("READ_MEDIA_VIDEO", "READ_EXTERNAL_STORAGE")
+    d.push(ROOT / "tests/media/sample.mp4")
+    d.launch()
+    if d.has("^Download$", 10):
+        d.tap("^Download$")
+    d.tap("^sample")
+    d.playing()
+    d.shot("playing")
+    d.key("KEYCODE_BACK")
+
+
+def kept(d):
+    d.find("^Download$|^sample")
 
 
 def arabic(d):
-    d.shot("arabic-main")
+    d.find("[\u0600-\u06ff]")

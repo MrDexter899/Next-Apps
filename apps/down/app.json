@@ -42,5 +42,8 @@
    "tone": "dark"
   }
  ],
- "before": "touch local.properties"
+ "before": "touch local.properties",
+ "rename": {
+  "word": "YTDLnis"
+ }
 }

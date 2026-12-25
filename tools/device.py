@@ -83,6 +83,38 @@ class Device:
         self.sh(f"input keyevent {code}")
         time.sleep(0.8)
 
+    def push(self, path, name=None):
+        """Puts a file in Downloads and tells the phone about it."""
+        name = name or pathlib.Path(path).name
+        self.adb("push", path, f"/sdcard/Download/{name}")
+        self.sh("content call --method scan_volume --uri content://media --arg external_primary", check=False)
+        return name
+
+    def pick(self, name):
+        """Chooses a file in the phone's own file window."""
+        if not self.has(f"^{re.escape(name)}$", 6):
+            self.tap("Show roots")
+            self.tap("^Downloads$", among=("text",))
+        self.tap(f"^{re.escape(name)}$", among=("text",))
+
+    def grant(self, *names):
+        for n in names:
+            self.sh(f"pm grant {self.package} android.permission.{n}", check=False)
+
+    def ime(self):
+        return next(x for x in self.sh("ime list -a -s").split() if x.startswith(self.package + "/"))
+
+    def playing(self, wait=30):
+        """True when the app's own player is running."""
+        end = time.time() + wait
+        while time.time() < end:
+            text = self.sh("dumpsys media_session")
+            for part in re.split(r"\n(?=\s{4}\S)", text):
+                if f"package={self.package}" in part and re.search(r"state=(PLAYING|3)\b|PLAYING\(3\)", part):
+                    return True
+            time.sleep(2)
+        raise Fail("nothing is playing")
+
     def swipe_up(self):
         self.sh("input swipe 500 1500 500 600 300")
         time.sleep(1)

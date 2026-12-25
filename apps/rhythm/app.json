@@ -41,5 +41,12 @@
    "to": "android:label=\"$label \\1\"",
    "count": 3
   }
- ]
+ ],
+ "rename": {
+  "word": "(?<!Your )\\bRhythm\\b(?! (Guard|Stats|or|Music))",
+  "keep": [
+   "github",
+   "onboarding_periodic"
+  ]
+ }
 }

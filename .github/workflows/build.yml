@@ -7,7 +7,7 @@ on:
     inputs:
       apps: { description: "App names with commas, or all", required: true, default: rotation }
 permissions: { contents: read }
-concurrency: { group: "build-${{ github.ref }}", cancel-in-progress: false }
+concurrency: { group: "build-${{ github.sha }}", cancel-in-progress: false }
 jobs:
   pick:
     runs-on: ubuntu-latest

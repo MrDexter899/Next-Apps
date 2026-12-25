@@ -54,5 +54,8 @@
    "regex": "(\"dlstats_provider\", Value\\.EnumerationValue\\(\\s*Preferences\\.DLStatsProvider\\.)IzzyOnDroid",
    "to": "\\1None"
   }
- ]
+ ],
+ "rename": {
+  "word": "Neo[ -]Store"
+ }
 }

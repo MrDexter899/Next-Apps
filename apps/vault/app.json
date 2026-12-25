@@ -43,5 +43,12 @@
    "name": "forest_theme_night_{}",
    "tone": "dark"
   }
- ]
+ ],
+ "rename": {
+  "word": "KeePassDX",
+  "keep": [
+   "^database_default_name$",
+   "html_about"
+  ]
+ }
 }

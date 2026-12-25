@@ -52,5 +52,12 @@
    "name": "md_theme_dark_{}",
    "tone": "dark"
   }
- ]
+ ],
+ "rename": {
+  "word": "Aegis( Authenticator)?",
+  "keep": [
+   "import",
+   "export"
+  ]
+ }
 }

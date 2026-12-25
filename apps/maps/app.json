@@ -23,9 +23,18 @@
  "java": "21",
  "images": [
   "mipmap/ic_launcher*",
-  "drawable/logo"
+  "drawable/logo",
+  "drawable/ic_splash*"
  ],
  "strings": {
   "app_name": "$label"
+ },
+ "rename": {
+  "word": "Organic Maps",
+  "keep": [
+   "support_organic",
+   "share_get",
+   "share_bookmarks_email_body"
+  ]
  }
 }

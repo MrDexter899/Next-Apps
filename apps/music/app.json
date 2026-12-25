@@ -39,5 +39,15 @@
    "to": "<string name=\"app_name\" translatable=\"false\">$label</string>"
   }
  ],
- "sharedAuthorities": []
+ "sharedAuthorities": [],
+ "rename": {
+  "word": "Metrolist",
+  "keep": [
+   "credits",
+   "discord",
+   "account_menu",
+   "classic_rec",
+   "crash"
+  ]
+ }
 }

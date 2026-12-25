@@ -132,6 +132,36 @@ def palette(cfg, src, res):
                 "<resources>\n" + "".join(f'  <color name="{k}">{v}</color>\n' for k, v in out) + "</resources>\n")
 
 
+def rename(cfg, src, label):
+    """Replaces the original name in the texts on screen, in every language.
+    Texts about the licence, the makers and file formats keep it. Looks only, so it never stops an update."""
+    rule = cfg.get("rename")
+    if not rule:
+        return
+    word, keep = re.compile(rule["word"]), re.compile("|".join(["licen[cs]e", "url"] + rule.get("keep", [])), re.I)
+    count = 0
+
+    def one(m):
+        nonlocal count
+        if keep.search(m[2]) or "//" in m[3] or "\u00a9" in m[3]:
+            return m[0]
+        text, n = word.subn(label.replace("'", ""), m[3])
+        count += n
+        return m[1] + text + m[4]
+
+    if rule.get("json"):
+        files, element = src.glob(rule["json"]), re.compile(r'(\"([A-Za-z0-9_@]+)\":\s*")((?:[^"\\\n]|\\.)*)(")')
+    else:
+        files = (f for f in src.glob("**/res/values*/*.xml") if "/build/" not in str(f))
+        element = re.compile(r'(<string name="([^"]+)"[^>]*>)(.*?)(</string>)', re.S)
+    for f in files:
+        old = f.read_text(encoding="utf-8")
+        new = element.sub(one, old)
+        if new != old:
+            f.write_text(new, encoding="utf-8")
+    print(f"original name replaced in {count} texts")
+
+
 def overlay(cfg, dest, channel, images, src):
     app, res = cfg["id"], dest / "res"
     icons = ROOT / "look" / "icons" / app
@@ -235,6 +265,7 @@ def main():
             apply_edits(fill(cfg.get("edits", []), label, a.channel), src)
             replace_files(cfg.get("pictures", []), src, cfg["id"])
             images = replace_images(cfg.get("images", []), src, cfg["id"])
+            rename(cfg, src, label)
             palette(cfg, src, out / "overlay/res")
         except DoesNotFit as e:
             print(f"DOES NOT FIT: {cfg['name']} {up['version']}: {e}", file=sys.stderr)

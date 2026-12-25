@@ -113,5 +113,8 @@
    "name": "md_theme_{}",
    "tone": "dark"
   }
- ]
+ ],
+ "rename": {
+  "word": "LibreTorrent"
+ }
 }
