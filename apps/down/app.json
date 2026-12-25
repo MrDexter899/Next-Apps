@@ -21,9 +21,15 @@
  "codeStep": 1,
  "images": [
   "mipmap/ic_launcher*",
-  "drawable/ic_launcher*"
+  "drawable/ic_launcher*",
+  "drawable/ic_app_icon"
  ],
  "edits": [
+  {
+   "file": "app/src/main/java/com/deniscerri/ytdl/util/FileUtil.kt",
+   "find": "absolutePath + File.separator + \"YTDLnis\"",
+   "to": "absolutePath + File.separator + \"Next Down\""
+  },
   {
    "file": "app/src/main/AndroidManifest.xml",
    "find": "android:label=\"YTDLnis\"",

@@ -23,7 +23,8 @@
  "java": "21",
  "images": [
   "mipmap/ic_launcher*",
-  "drawable/ic_aegis_*"
+  "drawable/ic_aegis_*",
+  "drawable/app_icon"
  ],
  "strings": {
   "app_name": "$label",
