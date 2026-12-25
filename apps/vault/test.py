@@ -10,6 +10,7 @@ def unlock(d):
         print("  password field:", len(field["text"]), "letters")
         if len(field["text"]) == len("example-password"): break
     d.tap("activity_password_open_button")
+    if d.has("^Later$", 4): d.tap("^Later$")  # it asks for notifications once
     d.find("^Example entry$", wait=60)
 
 
