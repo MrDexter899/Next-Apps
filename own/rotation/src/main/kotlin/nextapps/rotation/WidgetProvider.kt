@@ -177,13 +177,6 @@ class WidgetProvider : AppWidgetProvider() {
             Kind.LEAVE -> R.string.short_leave
         }
 
-        fun stateLabel(kind: Kind): Int = when (kind) {
-            Kind.DAY1 -> R.string.state_day1
-            Kind.WORK -> R.string.state_work
-            Kind.CLEAR -> R.string.state_clear
-            Kind.LEAVE -> R.string.state_leave
-        }
-
         /** Used by the settings screen's summary card. */
         fun rows(context: Context, snapshot: Snapshot): List<Row> {
             val dash = "\u2014"
@@ -217,7 +210,11 @@ class WidgetProvider : AppWidgetProvider() {
             // The rotation is always worked out from the anchor, so browsing to
             // another month cannot shift a single day's state.
             val shown = today.plusMonths(Prefs.monthOffset(context).toLong())
-            views.setTextViewText(R.id.month, Names.monthYear(context, shown))
+            val anchor = Prefs.anchor(context)
+            views.setTextViewText(
+                R.id.month,
+                if (anchor == null) context.getString(R.string.tap_to_set) else Names.monthYear(context, shown)
+            )
 
             // Everything scales with the slot it is given: the cells fill the
             // height, and the type is derived from the room a cell actually has.
@@ -233,9 +230,10 @@ class WidgetProvider : AppWidgetProvider() {
             val week = context.resources.getStringArray(R.array.week_grid)
             for (i in WEEKDAYS.indices) views.setTextViewText(WEEKDAYS[i], week[i])
 
+            // Until the start is set, the days stay empty instead of showing a made-up cycle.
             val grid = Cycle.monthGrid(
-                Prefs.rotation(context),
-                Prefs.anchor(context),
+                if (anchor == null) Rotation(0, 0, 0, 0) else Prefs.rotation(context),
+                anchor ?: today,
                 Prefs.overrides(context),
                 shown.year,
                 shown.monthValue
@@ -244,7 +242,7 @@ class WidgetProvider : AppWidgetProvider() {
                 val cell = grid[i]
                 val kind = cell.kind
                 val isToday = cell.date == today
-                val label = if (kind == null || !cell.inMonth) "" else context.getString(shortLabel(kind))
+                val label = if (kind == null || !cell.inMonth) "" else Prefs.name(context, kind)
 
                 if (!cell.inMonth || kind == null) {
                     // Neighbouring months are not a fifth state: no plate, no
@@ -255,9 +253,8 @@ class WidgetProvider : AppWidgetProvider() {
                     views.setTextColor(WORDS[i], WORD_DIM)
                 } else {
                     views.setViewVisibility(FILLS[i], View.VISIBLE)
-                    views.setInt(FILLS[i], "setBackgroundResource", Colors.fill(kind))
+                    views.setInt(FILLS[i], "setColorFilter", Prefs.colour(context, kind))
                     views.setViewVisibility(RINGS[i], if (isToday) View.VISIBLE else View.INVISIBLE)
-                    if (isToday) views.setInt(RINGS[i], "setBackgroundResource", Colors.ring(kind))
                     views.setTextColor(NUMS[i], if (isToday) WHITE else NUM)
                     views.setTextColor(WORDS[i], if (isToday) WHITE else WORD)
                 }
@@ -269,7 +266,7 @@ class WidgetProvider : AppWidgetProvider() {
 
             views.setOnClickPendingIntent(R.id.prev, broadcast(context, ACTION_PREV, 1))
             views.setOnClickPendingIntent(R.id.next, broadcast(context, ACTION_NEXT, 2))
-            views.setOnClickPendingIntent(R.id.month, broadcast(context, ACTION_TODAY, 3))
+            if (anchor != null) views.setOnClickPendingIntent(R.id.month, broadcast(context, ACTION_TODAY, 3))
 
             val open = Intent(context, SettingsActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)

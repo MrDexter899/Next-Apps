@@ -15,7 +15,7 @@
         <activity
             android:name=".SettingsActivity"
             android:exported="true"
-            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout"
             android:windowSoftInputMode="adjustResize"
             android:theme="@style/AppTheme">
             <intent-filter>

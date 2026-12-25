@@ -3,11 +3,16 @@ package nextapps.rotation
 import android.app.Activity
 import android.app.AlertDialog
 import android.app.DatePickerDialog
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Intent
 import android.graphics.Typeface
 import android.os.Bundle
+import android.text.InputFilter
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -27,14 +32,17 @@ class SettingsActivity : Activity() {
     private lateinit var previewCells: List<TextView>
     private lateinit var anchorValue: TextView
     private lateinit var overridesBox: LinearLayout
+    private val stateTitles = LinkedHashMap<Kind, Pair<TextView, TextView>>()
     private val steppers = LinkedHashMap<Kind, TextView>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Ui.theme(this)
         build()
         setContentView(root)
         Ui.applyInsets(this, root)
         refresh()
+        if (Prefs.anchor(this) == null && savedInstanceState == null) pickAnchor()
     }
 
     override fun onPause() {
@@ -46,7 +54,6 @@ class SettingsActivity : Activity() {
         root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Ui.BLACK)
-            layoutDirection = View.LAYOUT_DIRECTION_LTR
         }
 
         val bar = LinearLayout(this).apply {
@@ -55,11 +62,11 @@ class SettingsActivity : Activity() {
             setBackgroundColor(Ui.BLACK)
         }
         val title = Ui.text(this, getString(R.string.settings_title), 18f, Ui.WHITE, true).apply {
-            setPadding(Ui.dp(this@SettingsActivity, 20), 0, 0, 0)
+            setPaddingRelative(Ui.dp(this@SettingsActivity, 20), 0, 0, 0)
         }
         val done = Ui.text(this, getString(R.string.done), 15f, Ui.ACCENT, true).apply {
             gravity = Gravity.CENTER
-            setPadding(Ui.dp(this@SettingsActivity, 20), Ui.dp(this@SettingsActivity, 14), Ui.dp(this@SettingsActivity, 20), Ui.dp(this@SettingsActivity, 14))
+            setPaddingRelative(Ui.dp(this@SettingsActivity, 20), Ui.dp(this@SettingsActivity, 14), Ui.dp(this@SettingsActivity, 20), Ui.dp(this@SettingsActivity, 14))
             isClickable = true
             background = Ui.ripple(this@SettingsActivity)
             setOnClickListener { finish() }
@@ -71,7 +78,7 @@ class SettingsActivity : Activity() {
 
         content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(Ui.dp(this@SettingsActivity, 20), Ui.dp(this@SettingsActivity, 18), Ui.dp(this@SettingsActivity, 20), Ui.dp(this@SettingsActivity, 30))
+            setPaddingRelative(Ui.dp(this@SettingsActivity, 20), Ui.dp(this@SettingsActivity, 18), Ui.dp(this@SettingsActivity, 20), Ui.dp(this@SettingsActivity, 30))
         }
         val scroll = ScrollView(this).apply {
             isFillViewport = true
@@ -98,9 +105,18 @@ class SettingsActivity : Activity() {
         content.addView(overridesBox)
         content.addView(buildAddOverride())
 
-        val footer = Ui.text(this, getString(R.string.app_name) + "  " + versionName(), 11f, Ui.DIM).apply {
+        val pinner = AppWidgetManager.getInstance(this)
+        if (pinner != null && pinner.isRequestPinAppWidgetSupported) {
+            content.addView(spacer(18))
+            content.addView(wideButton(R.string.add_widget) {
+                pinner.requestPinAppWidget(ComponentName(this, WidgetProvider::class.java), null, null)
+            })
+        }
+
+        val footer = Ui.text(this, getString(R.string.next_about_name) + "  " + versionName() + "  ·  " + getString(R.string.next_about_title), 11f, Ui.DIM).apply {
             gravity = Gravity.CENTER
-            setPadding(0, Ui.dp(this@SettingsActivity, 26), 0, 0)
+            setPaddingRelative(0, Ui.dp(this@SettingsActivity, 26), 0, Ui.dp(this@SettingsActivity, 10))
+            setOnClickListener { startActivity(Intent().setClassName(this@SettingsActivity, "nextapps.about.AboutActivity")) }
         }
         content.addView(footer, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     }
@@ -109,7 +125,7 @@ class SettingsActivity : Activity() {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = Ui.rounded(this@SettingsActivity, Ui.CARD, Ui.HAIRLINE, 22)
-            setPadding(Ui.dp(this@SettingsActivity, 16), Ui.dp(this@SettingsActivity, 14), Ui.dp(this@SettingsActivity, 16), Ui.dp(this@SettingsActivity, 14))
+            setPaddingRelative(Ui.dp(this@SettingsActivity, 16), Ui.dp(this@SettingsActivity, 14), Ui.dp(this@SettingsActivity, 16), Ui.dp(this@SettingsActivity, 14))
         }
 
         val stateRow = LinearLayout(this).apply {
@@ -119,7 +135,7 @@ class SettingsActivity : Activity() {
         previewDot = dot(7)
         previewState = Ui.text(this, "", 11f, Ui.ACCENT, true).apply {
             letterSpacing = 0.04f
-            setPadding(Ui.dp(this@SettingsActivity, 6), 0, 0, 0)
+            setPaddingRelative(Ui.dp(this@SettingsActivity, 6), 0, 0, 0)
         }
         stateRow.addView(previewDot)
         stateRow.addView(previewState)
@@ -131,7 +147,7 @@ class SettingsActivity : Activity() {
         }
         previewCount = Ui.text(this, "", 30f, Ui.WHITE)
         previewCaption = Ui.text(this, "", 11f, Ui.DIM).apply {
-            setPadding(Ui.dp(this@SettingsActivity, 8), 0, 0, 0)
+            setPaddingRelative(Ui.dp(this@SettingsActivity, 8), 0, 0, 0)
         }
         numbers.addView(previewCount)
         numbers.addView(previewCaption)
@@ -150,12 +166,12 @@ class SettingsActivity : Activity() {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(0, Ui.dp(this@SettingsActivity, 3), 0, Ui.dp(this@SettingsActivity, 3))
+                setPaddingRelative(0, Ui.dp(this@SettingsActivity, 3), 0, Ui.dp(this@SettingsActivity, 3))
             }
             val mark = dot(6)
             val label = Ui.text(this, "", 9f, Ui.DIM, true).apply {
                 letterSpacing = 0.08f
-                setPadding(Ui.dp(this@SettingsActivity, 7), 0, 0, 0)
+                setPaddingRelative(Ui.dp(this@SettingsActivity, 7), 0, 0, 0)
             }
             val value = Ui.text(this, "", 12f, Ui.WHITE)
             row.addView(mark)
@@ -195,7 +211,6 @@ class SettingsActivity : Activity() {
 
     private fun dot(sizeDp: Int): TextView = TextView(this).apply {
         layoutParams = LinearLayout.LayoutParams(Ui.dp(this@SettingsActivity, sizeDp), Ui.dp(this@SettingsActivity, sizeDp))
-        background = getDrawable(R.drawable.cell_report_m)
     }
 
     private fun buildAnchorRow(): View {
@@ -203,7 +218,7 @@ class SettingsActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             background = Ui.rounded(this@SettingsActivity, Ui.CARD, Ui.HAIRLINE, 16)
-            setPadding(Ui.dp(this@SettingsActivity, 16), Ui.dp(this@SettingsActivity, 14), Ui.dp(this@SettingsActivity, 16), Ui.dp(this@SettingsActivity, 14))
+            setPaddingRelative(Ui.dp(this@SettingsActivity, 16), Ui.dp(this@SettingsActivity, 14), Ui.dp(this@SettingsActivity, 16), Ui.dp(this@SettingsActivity, 14))
             isClickable = true
             isFocusable = true
             setOnClickListener { pickAnchor() }
@@ -219,12 +234,21 @@ class SettingsActivity : Activity() {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, Ui.dp(this@SettingsActivity, 9), 0, Ui.dp(this@SettingsActivity, 9))
+            setPaddingRelative(0, Ui.dp(this@SettingsActivity, 9), 0, Ui.dp(this@SettingsActivity, 9))
         }
-        row.addView(
-            Ui.text(this, getString(titleRes), 15f, Ui.WHITE),
-            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-        )
+        // The name opens the editor for this state's word and colour.
+        val mark = dot(14)
+        val title = Ui.text(this, "", 15f, Ui.WHITE).apply {
+            setPaddingRelative(Ui.dp(this@SettingsActivity, 10), Ui.dp(this@SettingsActivity, 8), 0, Ui.dp(this@SettingsActivity, 8))
+            contentDescription = getString(R.string.edit_state, getString(titleRes))
+            isClickable = true
+            isFocusable = true
+            background = Ui.ripple(this@SettingsActivity)
+            setOnClickListener { editState(kind) }
+        }
+        row.addView(mark)
+        row.addView(title, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        stateTitles[kind] = mark to title
         row.addView(chip("−") { step(kind, -1) })
         val value = Ui.text(this, "", 16f, Ui.WHITE, true).apply { gravity = Gravity.CENTER }
         row.addView(value, LinearLayout.LayoutParams(Ui.dp(this, 40), ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -237,7 +261,7 @@ class SettingsActivity : Activity() {
         val size = Ui.dp(this, 36)
         val view = Ui.text(this, label, 18f, Ui.WHITE, true).apply {
             gravity = Gravity.CENTER
-            background = Ui.rounded(this@SettingsActivity, 0xFF141414.toInt(), Ui.HAIRLINE, 12)
+            background = Ui.rounded(this@SettingsActivity, Ui.CARD, Ui.HAIRLINE, 12)
             isClickable = true
             isFocusable = true
             setOnClickListener { onClick() }
@@ -246,14 +270,16 @@ class SettingsActivity : Activity() {
         return view
     }
 
-    private fun buildAddOverride(): View {
-        val view = Ui.text(this, getString(R.string.add_override), 14f, Ui.ACCENT, true).apply {
+    private fun buildAddOverride(): View = wideButton(R.string.add_override) { pickOverrideDate() }
+
+    private fun wideButton(label: Int, onClick: () -> Unit): View {
+        val view = Ui.text(this, getString(label), 14f, Ui.ACCENT, true).apply {
             gravity = Gravity.CENTER
             background = Ui.rounded(this@SettingsActivity, Ui.CARD, Ui.HAIRLINE, 16)
-            setPadding(0, Ui.dp(this@SettingsActivity, 14), 0, Ui.dp(this@SettingsActivity, 14))
+            setPaddingRelative(0, Ui.dp(this@SettingsActivity, 14), 0, Ui.dp(this@SettingsActivity, 14))
             isClickable = true
             isFocusable = true
-            setOnClickListener { pickOverrideDate() }
+            setOnClickListener { onClick() }
         }
         val params = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         params.topMargin = Ui.dp(this, 10)
@@ -264,12 +290,12 @@ class SettingsActivity : Activity() {
     private fun sectionHeader(titleRes: Int, descRes: Int): View {
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(0, 0, 0, Ui.dp(this@SettingsActivity, 10))
+            setPaddingRelative(0, 0, 0, Ui.dp(this@SettingsActivity, 10))
         }
         box.addView(Ui.text(this, getString(titleRes), 12f, Ui.ACCENT, true).apply { letterSpacing = 0.06f })
         if (descRes != 0) {
             box.addView(Ui.text(this, getString(descRes), 12f, Ui.DIM).apply {
-                setPadding(0, Ui.dp(this@SettingsActivity, 4), 0, 0)
+                setPaddingRelative(0, Ui.dp(this@SettingsActivity, 4), 0, 0)
             })
         }
         return box
@@ -286,11 +312,15 @@ class SettingsActivity : Activity() {
         val anchor = Prefs.anchor(this)
         val overrides = Prefs.overrides(this)
 
-        anchorValue.text = Names.dayMonth(this, anchor)
+        anchorValue.text = anchor?.let { Names.dayMonth(this, it) } ?: getString(R.string.anchor_unset)
+        for ((kind, views) in stateTitles) {
+            views.first.background = Ui.rounded(this, Prefs.colour(this, kind), 0, 4)
+            views.second.text = Prefs.name(this, kind)
+        }
         for ((kind, view) in steppers) view.text = rotation.length(kind).toString()
 
         val snapshot = Prefs.snapshot(this)
-        if (snapshot == null) {
+        if (snapshot == null || anchor == null) {
             previewDot.visibility = View.GONE
             previewState.text = getString(R.string.state_unset)
             previewState.setTextColor(Ui.DIM)
@@ -300,16 +330,16 @@ class SettingsActivity : Activity() {
             for (cell in previewCells) cell.visibility = View.INVISIBLE
         } else {
             previewDot.visibility = View.VISIBLE
-            previewDot.setBackgroundResource(Colors.cell(snapshot.kind, true))
-            previewState.text = getString(WidgetProvider.stateLabel(snapshot.kind))
-            previewState.setTextColor(Colors.of(snapshot.kind))
+            previewDot.background = plate(snapshot.kind, true)
+            previewState.text = Prefs.name(this, snapshot.kind)
+            previewState.setTextColor(Ui.WHITE)
             previewCount.text = snapshot.daysLeft.toString()
             previewCaption.text = getString(
                 if (snapshot.daysLeft == 1) R.string.days_left_one else R.string.days_left_many
             )
             val rows = WidgetProvider.rows(this, snapshot)
             for (i in rows.indices) {
-                previewRowDots[i].setBackgroundResource(Colors.cell(rows[i].kind, true))
+                previewRowDots[i].background = plate(rows[i].kind, true)
                 previewRowLabels[i].text = getString(rows[i].labelRes)
                 previewRowValues[i].text = rows[i].value
             }
@@ -320,8 +350,8 @@ class SettingsActivity : Activity() {
                     previewCells[i].visibility = View.INVISIBLE
                 } else {
                     previewCells[i].visibility = View.VISIBLE
-                    previewCells[i].setBackgroundResource(Colors.cell(day.second, i == 0))
-                    previewCells[i].setTextColor(Colors.textOn(day.second, i == 0))
+                    previewCells[i].background = plate(day.second, i == 0)
+                    previewCells[i].setTextColor(0xFFFFFFFF.toInt())
                     previewCells[i].text = day.first.dayOfMonth.toString()
                 }
             }
@@ -334,7 +364,7 @@ class SettingsActivity : Activity() {
         overridesBox.removeAllViews()
         if (overrides.isEmpty()) {
             overridesBox.addView(Ui.text(this, getString(R.string.no_overrides), 13f, Ui.DIM).apply {
-                setPadding(0, Ui.dp(this@SettingsActivity, 6), 0, 0)
+                setPaddingRelative(0, Ui.dp(this@SettingsActivity, 6), 0, 0)
             })
             return
         }
@@ -342,20 +372,20 @@ class SettingsActivity : Activity() {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(0, Ui.dp(this@SettingsActivity, 11), 0, Ui.dp(this@SettingsActivity, 11))
+                setPaddingRelative(0, Ui.dp(this@SettingsActivity, 11), 0, Ui.dp(this@SettingsActivity, 11))
             }
-            val mark = dot(6)
-            val label = Ui.text(this, getString(WidgetProvider.stateLabel(override.kind)), 14f, Colors.of(override.kind), true).apply {
-                setPadding(Ui.dp(this@SettingsActivity, 8), 0, Ui.dp(this@SettingsActivity, 10), 0)
+            val mark = dot(8).apply { background = plate(override.kind, true) }
+            val label = Ui.text(this, Prefs.name(this, override.kind), 14f, Ui.WHITE, true).apply {
+                setPaddingRelative(Ui.dp(this@SettingsActivity, 8), 0, Ui.dp(this@SettingsActivity, 10), 0)
             }
             row.addView(mark)
             row.addView(label)
             row.addView(
-                Ui.text(this, Names.dayMonth(this, override.date), 13f, Ui.DIM),
+                Ui.text(this, Names.dayMonth(this, override.date) + getString(if (override.restart) R.string.mark_restart else R.string.mark_one_day), 13f, Ui.DIM),
                 LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             )
             val remove = Ui.text(this, getString(R.string.delete), 13f, Ui.ACCENT, true).apply {
-                setPadding(Ui.dp(this@SettingsActivity, 12), Ui.dp(this@SettingsActivity, 4), 0, Ui.dp(this@SettingsActivity, 4))
+                setPaddingRelative(Ui.dp(this@SettingsActivity, 12), Ui.dp(this@SettingsActivity, 4), 0, Ui.dp(this@SettingsActivity, 4))
                 isClickable = true
                 isFocusable = true
                 setOnClickListener {
@@ -380,7 +410,7 @@ class SettingsActivity : Activity() {
     }
 
     private fun pickAnchor() {
-        val anchor = Prefs.anchor(this)
+        val anchor = Prefs.anchor(this) ?: Cycle.today()
         DatePickerDialog(
             this,
             { _, year, month, day ->
@@ -409,17 +439,19 @@ class SettingsActivity : Activity() {
     }
 
     private fun pickOverrideKind(date: LocalDate) {
-        val labels = arrayOf(
-            getString(R.string.state_day1),
-            getString(R.string.state_work),
-            getString(R.string.state_clear),
-            getString(R.string.state_leave)
-        )
-        val kinds = arrayOf(Kind.DAY1, Kind.WORK, Kind.CLEAR, Kind.LEAVE)
+        val kinds = Kind.values()
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.pick_kind) + "  " + Names.dayMonth(this, date))
-            .setItems(labels) { _, which ->
-                val list = Prefs.overrides(this).filterNot { it.date == date } + Override(date, kinds[which])
+            .setItems(kinds.map { Prefs.name(this, it) }.toTypedArray()) { _, which -> pickOverrideReach(date, kinds[which]) }
+            .setNegativeButton(getString(R.string.cancel), null)
+            .show()
+    }
+
+    private fun pickOverrideReach(date: LocalDate, kind: Kind) {
+        AlertDialog.Builder(this)
+            .setTitle(Names.dayMonth(this, date) + "  " + Prefs.name(this, kind))
+            .setItems(arrayOf(getString(R.string.only_this_day), getString(R.string.restart_here))) { _, which ->
+                val list = Prefs.overrides(this).filterNot { it.date == date } + Override(date, kind, restart = which == 1)
                 Prefs.setOverrides(this, list)
                 refresh()
                 WidgetProvider.refreshAll(this)
@@ -427,6 +459,55 @@ class SettingsActivity : Activity() {
             .setNegativeButton(getString(R.string.cancel), null)
             .show()
     }
+
+    private fun editState(kind: Kind) {
+        val pad = Ui.dp(this, 20)
+        val name = EditText(this).apply {
+            setText(Prefs.name(this@SettingsActivity, kind))
+            hint = getString(R.string.state_name)
+            isSingleLine = true
+            filters = arrayOf(InputFilter.LengthFilter(14))
+        }
+        var picked = Prefs.colour(this, kind)
+        val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        fun paint() {
+            for (i in 0 until chips.childCount) {
+                val colour = Colors.CHOICES[i]
+                chips.getChildAt(i).background = Ui.rounded(this, colour, if (colour == picked) Ui.WHITE else 0, 10)
+                chips.getChildAt(i).isSelected = colour == picked
+            }
+        }
+        for ((i, colour) in Colors.CHOICES.withIndex()) {
+            val chip = View(this).apply {
+                contentDescription = getString(R.string.colour_number, i + 1)
+                setOnClickListener { picked = colour; paint() }
+            }
+            chips.addView(chip, LinearLayout.LayoutParams(0, Ui.dp(this, 36), 1f).apply { setMargins(4, 0, 4, 0) })
+        }
+        paint()
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPaddingRelative(pad, pad / 2, pad, 0)
+            addView(name)
+            addView(chips, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = pad / 2 })
+        }
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.name_and_colour))
+            .setView(box)
+            .setPositiveButton(R.string.done) { _, _ ->
+                val typed = name.text.toString().trim()
+                // An untouched built-in word is not saved, so it still follows the phone's language.
+                if (typed != Prefs.name(this, kind)) Prefs.setName(this, kind, typed)
+                Prefs.setColour(this, kind, picked)
+                refresh()
+                WidgetProvider.refreshAll(this)
+            }
+            .setNegativeButton(getString(R.string.cancel), null)
+            .show()
+    }
+
+    private fun plate(kind: Kind, strong: Boolean) =
+        Ui.rounded(this, Prefs.colour(this, kind).let { if (strong) it else it and 0x00FFFFFF or (0xB3 shl 24) }, 0, 3)
 
     private fun versionName(): String = try {
         packageManager.getPackageInfo(packageName, 0).versionName ?: ""

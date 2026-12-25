@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Every child is a TextView, a LinearLayout or a FrameLayout: RemoteViews
+<!-- Every child is a TextView, an ImageView, a LinearLayout or a FrameLayout: RemoteViews
      inflates only the framework's whitelisted classes.
      No background on the root, so the wallpaper shows through. Each day is a
      deep tonal colour in a drawable, faded by the fill view's own alpha, and
@@ -203,18 +203,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill0"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring0"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -264,18 +267,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill1"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring1"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -325,18 +331,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill2"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring2"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -386,18 +395,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill3"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring3"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -447,18 +459,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill4"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring4"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -508,18 +523,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill5"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring5"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -569,18 +587,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill6"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring6"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -637,18 +658,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill7"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring7"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -698,18 +722,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill8"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring8"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -759,18 +786,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill9"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring9"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -820,18 +850,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill10"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring10"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -881,18 +914,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill11"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring11"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -942,18 +978,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill12"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring12"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -1003,18 +1042,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill13"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring13"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -1071,18 +1113,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill14"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring14"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -1132,18 +1177,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill15"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring15"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -1193,18 +1241,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill16"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring16"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -1254,18 +1305,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill17"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring17"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -1315,18 +1369,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill18"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring18"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -1376,18 +1433,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill19"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring19"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -1437,18 +1497,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill20"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring20"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -1505,18 +1568,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill21"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring21"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -1566,18 +1632,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill22"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring22"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -1627,18 +1696,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill23"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring23"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -1688,18 +1760,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill24"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring24"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -1749,18 +1824,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill25"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring25"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -1810,18 +1888,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill26"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring26"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -1871,18 +1952,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill27"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring27"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -1939,18 +2023,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill28"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring28"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -2000,18 +2087,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill29"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring29"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -2061,18 +2151,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill30"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring30"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -2122,18 +2215,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill31"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring31"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -2183,18 +2279,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill32"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring32"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -2244,18 +2343,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill33"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring33"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -2305,18 +2407,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill34"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring34"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -2373,18 +2478,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill35"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring35"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -2434,18 +2542,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill36"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring36"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -2495,18 +2606,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill37"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring37"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -2556,18 +2670,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill38"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring38"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -2617,18 +2734,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill39"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring39"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -2678,18 +2798,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill40"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring40"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -2739,18 +2862,21 @@
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill41"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring41"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout

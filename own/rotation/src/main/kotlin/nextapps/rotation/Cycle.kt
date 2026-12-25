@@ -36,8 +36,11 @@ data class Rotation(val day1: Int, val work: Int, val clear: Int, val leave: Int
     }
 }
 
-/** One date that starts a given state, overriding the rotation from there on. */
-data class Override(val date: LocalDate, val kind: Kind)
+/**
+ * A change made by hand. By default it touches that one day only and the cycle
+ * goes on as before; with [restart] the cycle starts again from that day.
+ */
+data class Override(val date: LocalDate, val kind: Kind, val restart: Boolean = false)
 
 /** One square of the month grid. */
 data class DayCell(val date: LocalDate, val kind: Kind?, val inMonth: Boolean)
@@ -70,10 +73,42 @@ object Cycle {
 
     fun today(): LocalDate = LocalDate.now(ZONE)
 
-    /**
-     * The states from today onwards, in order, with overrides cutting a state
-     * short and restarting the rotation on the date they name.
-     */
+    /** Where counting stops when the whole cycle is one state. */
+    private const val LONGEST = 366L
+
+    /** The state the cycle gives a date, before single-day changes. */
+    private fun cycleKind(rotation: Rotation, anchor: LocalDate, overrides: List<Override>, date: LocalDate): Kind? {
+        if (rotation.total <= 0) return null
+        var start = anchor
+        var kind = Kind.DAY1
+        val restart = overrides.filter { it.restart && !it.date.isAfter(date) }.maxByOrNull { it.date }
+        if (restart != null) {
+            if (restart.date == date) return restart.kind
+            start = restart.date
+            kind = restart.kind
+            // A state that lasts no days in the cycle still holds the one day it was put on.
+            if (rotation.length(kind) == 0) {
+                start = start.plusDays(1)
+                kind = rotation.next(kind)
+            }
+        }
+        // Whole cycles are skipped by arithmetic, so a start date years away works the same.
+        var offset = Math.floorMod(ChronoUnit.DAYS.between(start, date), rotation.total.toLong()).toInt()
+        while (offset >= rotation.length(kind)) {
+            offset -= rotation.length(kind)
+            kind = rotation.next(kind)
+        }
+        return kind
+    }
+
+    /** What one date is, with changes made by hand. */
+    fun kindOn(rotation: Rotation, anchor: LocalDate, overrides: List<Override>, date: LocalDate): Kind? {
+        if (rotation.total <= 0) return null
+        return overrides.lastOrNull { !it.restart && it.date == date }?.kind
+            ?: cycleKind(rotation, anchor, overrides, date)
+    }
+
+    /** The states around and after today, in order: the first one is today's. */
     fun timeline(
         rotation: Rotation,
         anchor: LocalDate,
@@ -81,64 +116,32 @@ object Cycle {
         today: LocalDate,
         limit: Int = 16
     ): List<Segment> {
-        var start = anchor
-        var kind = Kind.DAY1
-
-        val latest = overrides.filter { !it.date.isAfter(today) }.maxByOrNull { it.date }
-        if (latest != null) {
-            start = latest.date
-            kind = latest.kind
-        }
-
-        // An anchor the user picked in the future still has to resolve.
-        var guard = 0
-        while (today.isBefore(start) && guard++ < 2000) {
-            kind = rotation.previous(kind)
-            start = start.minusDays(rotation.length(kind).toLong())
-        }
-
+        fun at(date: LocalDate) = kindOn(rotation, anchor, overrides, date)
+        val kind = at(today) ?: return emptyList()
+        var start = today
+        while (at(start.minusDays(1)) == kind && ChronoUnit.DAYS.between(start, today) < LONGEST) start = start.minusDays(1)
         val out = ArrayList<Segment>()
-        var cursor = start
-        var current = kind
-        guard = 0
-        while (out.size < limit && guard++ < 400) {
-            val length = rotation.length(current)
-            if (length <= 0) {
-                current = rotation.next(current)
-                continue
-            }
-            val natural = cursor.plusDays(length.toLong())
-            val cut = overrides
-                .filter { it.date.isAfter(cursor) && it.date.isBefore(natural) }
-                .minByOrNull { it.date }
-            val end = cut?.date ?: natural
-            val days = ChronoUnit.DAYS.between(cursor, end).toInt()
-            if (days > 0) out.add(Segment(cursor, current, days))
-            cursor = end
-            current = cut?.kind ?: rotation.next(current)
+        var current: Kind = kind
+        while (out.size < limit) {
+            var end = start.plusDays(1)
+            while (at(end) == current && ChronoUnit.DAYS.between(start, end) < LONGEST) end = end.plusDays(1)
+            out.add(Segment(start, current, ChronoUnit.DAYS.between(start, end).toInt()))
+            start = end
+            current = at(end)!!
         }
         return out
     }
 
-    /** The state of each of the next [count] days, starting today. */
+    /** The state of each of the next [count] days, starting at [first]. */
     fun days(
         rotation: Rotation,
         anchor: LocalDate,
         overrides: List<Override>,
-        today: LocalDate,
+        first: LocalDate,
         count: Int
-    ): List<Pair<LocalDate, Kind>> {
-        val segments = timeline(rotation, anchor, overrides, today, limit = count + 8)
-        val out = ArrayList<Pair<LocalDate, Kind>>(count)
-        var i = 0
-        for (n in 0 until count) {
-            val date = today.plusDays(n.toLong())
-            while (i < segments.size && !date.isBefore(segments[i].end)) i++
-            val segment = segments.getOrNull(i) ?: break
-            if (date.isBefore(segment.start)) break
-            out.add(date to segment.kind)
-        }
-        return out
+    ): List<Pair<LocalDate, Kind>> = (0 until count).mapNotNull { n ->
+        val date = first.plusDays(n.toLong())
+        kindOn(rotation, anchor, overrides, date)?.let { date to it }
     }
 
     /**

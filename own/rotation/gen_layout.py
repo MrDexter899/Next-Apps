@@ -11,7 +11,7 @@ SHADOW = '''                        android:shadowColor="#E6000000"
                         android:shadowRadius="6"'''
 
 HEAD = '''<?xml version="1.0" encoding="utf-8"?>
-<!-- Every child is a TextView, a LinearLayout or a FrameLayout: RemoteViews
+<!-- Every child is a TextView, an ImageView, a LinearLayout or a FrameLayout: RemoteViews
      inflates only the framework's whitelisted classes.
      No background on the root, so the wallpaper shows through. Each day is a
      deep tonal colour in a drawable, faded by the fill view's own alpha, and
@@ -115,18 +115,21 @@ CELL = '''
                 android:layout_weight="1"
                 android:layout_margin="3dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/fill{}"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:alpha="0.70"
-                    android:background="@drawable/day_empty" />
+                    android:alpha="0.85"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/day_fill"
+                    android:visibility="invisible" />
 
                 <TextView
                     android:id="@+id/ring{}"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/ring_report"
+                    android:background="@drawable/day_ring"
                     android:visibility="invisible" />
 
                 <LinearLayout
@@ -184,5 +187,5 @@ for r in range(6):
     out.write(ROW_TAIL)
 out.write(TAIL)
 
-open('res/layout/widget.xml', 'w', encoding='utf-8').write(out.getvalue())
+open('src/main/res/layout/widget.xml', 'w', encoding='utf-8').write(out.getvalue())
 print("written", len(out.getvalue()), "bytes")

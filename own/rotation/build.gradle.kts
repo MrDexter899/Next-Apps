@@ -3,6 +3,7 @@ plugins { id("com.android.application") }
 android {
     namespace = "nextapps.rotation"
     compileSdk = 36
+    testBuildType = "release"
     defaultConfig {
         applicationId = "nextapps.rotation"
         minSdk = 26

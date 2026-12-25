@@ -10,18 +10,16 @@ object Prefs {
 
     private const val FILE = "leave"
 
-    /** A neutral start; the real one is set in the app on the first run. */
-    val DEFAULT_ANCHOR: LocalDate = LocalDate.of(2026, 1, 1)
-
     private fun p(c: Context): SharedPreferences =
         c.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
-    fun anchor(c: Context): LocalDate {
-        val raw = p(c).getString("anchor", null) ?: return DEFAULT_ANCHOR
+    /** The Report Day the owner picked, or null before the first set-up. */
+    fun anchor(c: Context): LocalDate? {
+        val raw = p(c).getString("anchor", null) ?: return null
         return try {
             LocalDate.parse(raw)
         } catch (e: Exception) {
-            DEFAULT_ANCHOR
+            null
         }
     }
 
@@ -63,7 +61,7 @@ object Prefs {
             val out = ArrayList<Override>(array.length())
             for (i in 0 until array.length()) {
                 val item = array.getJSONObject(i)
-                out.add(Override(LocalDate.parse(item.getString("d")), Kind.valueOf(item.getString("k"))))
+                out.add(Override(LocalDate.parse(item.getString("d")), Kind.valueOf(item.getString("k")), item.optBoolean("r")))
             }
             out
         } catch (e: Exception) {
@@ -74,11 +72,25 @@ object Prefs {
     fun setOverrides(c: Context, list: List<Override>) {
         val array = JSONArray()
         for (o in list) {
-            array.put(JSONObject().put("d", o.date.toString()).put("k", o.kind.name))
+            array.put(JSONObject().put("d", o.date.toString()).put("k", o.kind.name).put("r", o.restart))
         }
         p(c).edit().putString("overrides", array.toString()).apply()
     }
 
     fun snapshot(c: Context): Snapshot? =
-        Cycle.snapshot(rotation(c), anchor(c), overrides(c), Cycle.today())
+        anchor(c)?.let { Cycle.snapshot(rotation(c), it, overrides(c), Cycle.today()) }
+
+    /** The name written on a day: the owner's own word, or the built-in one in the phone's language. */
+    fun name(c: Context, kind: Kind): String =
+        p(c).getString("name_" + kind.name, null)?.takeIf { it.isNotBlank() } ?: c.getString(WidgetProvider.shortLabel(kind))
+
+    fun setName(c: Context, kind: Kind, value: String) {
+        p(c).edit().putString("name_" + kind.name, value.trim().take(14)).apply()
+    }
+
+    fun colour(c: Context, kind: Kind): Int = p(c).getInt("colour_" + kind.name, Colors.default(kind))
+
+    fun setColour(c: Context, kind: Kind, value: Int) {
+        p(c).edit().putInt("colour_" + kind.name, value).apply()
+    }
 }

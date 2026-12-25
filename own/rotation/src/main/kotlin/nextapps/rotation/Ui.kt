@@ -14,12 +14,22 @@ import android.widget.TextView
 
 object Ui {
 
-    const val BLACK = 0xFF000000.toInt()
-    const val CARD = 0xFF0A0A0A.toInt()
-    const val WHITE = 0xFFFFFFFF.toInt()
-    const val DIM = 0xFF8A8F98.toInt()
-    const val ACCENT = 0xFFE3B341.toInt()
-    const val HAIRLINE = 0xFF1F1F1F.toInt()
+    // Names from the dark look; [theme] swaps them for the light one.
+    var BLACK = 0; private set
+    var CARD = 0; private set
+    var WHITE = 0; private set
+    var DIM = 0; private set
+    var ACCENT = 0; private set
+    var HAIRLINE = 0; private set
+
+    fun theme(c: Context) {
+        BLACK = c.getColor(R.color.page)
+        CARD = c.getColor(R.color.card)
+        WHITE = c.getColor(R.color.ink)
+        DIM = c.getColor(R.color.dim)
+        ACCENT = c.getColor(R.color.accent)
+        HAIRLINE = c.getColor(R.color.hairline)
+    }
 
     fun dp(c: Context, value: Int): Int =
         (value * c.resources.displayMetrics.density + 0.5f).toInt()

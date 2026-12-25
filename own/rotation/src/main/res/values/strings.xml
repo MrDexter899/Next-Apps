@@ -1,14 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- All user-visible text lives in this one file. -->
-    <string name="app_name">Rotation</string>
-    <string name="widget_desc">Your nine-day rotation, the whole month at a glance</string>
+    <string name="widget_desc">Your shift cycle, the whole month at a glance</string>
 
-    <string name="state_day1">Report Day</string>
-    <string name="state_work">Work</string>
-    <string name="state_clear">Handover</string>
-    <string name="state_leave">Vacation</string>
-    <string name="state_unset">Not set</string>
 
     <string name="days_left_many">days left</string>
     <string name="days_left_one">day left</string>
@@ -42,14 +36,25 @@
     <string name="k_work">Work days</string>
     <string name="k_clear">Handover</string>
     <string name="k_leave">Vacation days</string>
-    <string name="overrides_title">Overrides</string>
-    <string name="overrides_desc">Change one date without breaking the cycle</string>
-    <string name="add_override">Add override</string>
-    <string name="pick_kind">Override type</string>
+    <string name="overrides_title">Changed days</string>
+    <string name="overrides_desc">Change one day by hand</string>
+    <string name="add_override">Change a day</string>
+    <string name="pick_kind">What is it on</string>
     <string name="delete">Remove</string>
     <string name="cancel">Cancel</string>
-    <string name="no_overrides">No overrides</string>
+    <string name="no_overrides">No changed days</string>
 
     <!-- Widget-picker placeholder only: the widget always computes these. -->
-    <string name="widget_preview_month">December 2026</string>
+    <string name="widget_preview_month">January 2026</string>
+
+    <string name="only_this_day">Only this day</string>
+    <string name="restart_here">Restart the cycle from this day</string>
+    <string name="mark_one_day">"  ·  this day only"</string>
+    <string name="mark_restart">"  ·  cycle restarts"</string>
+    <string name="name_and_colour">Name and colour</string>
+    <string name="state_name">Name</string>
+    <string name="edit_state">Edit %1$s</string>
+    <string name="colour_number">Colour %1$d</string>
+    <string name="state_unset">Not set</string>
+    <string name="add_widget">Add the widget to the home screen</string>
 </resources>
