@@ -10,8 +10,9 @@ def keys(d):
 
 
 def field(d):
-    d.sh("am start -W -a android.settings.SETTINGS")
-    d.tap("Search settings")
+    # the name of the phone: a plain field that keeps the keyboard open (the search of the settings closes it)
+    d.sh("am start -W -a android.settings.DEVICE_INFO_SETTINGS")
+    d.tap("^Device name$")
     time.sleep(3)
 
 
@@ -22,21 +23,13 @@ def main(d):
     x1, y1, x2, y2 = map(int, keys(d).groups())
     w, h = x2 - x1, y2 - y1
 
-    def awake():
-        """The search page hides the keyboard when its results come."""
-        time.sleep(3)
-        if "mInputShown=true" not in d.sh("dumpsys input_method"):
-            d.tap("search_src_text|^q$", among=("resource-id", "text"))
-            time.sleep(2)
-
     def press(x, y):
-        awake()
         d.sh(f"input tap {x1 + int(w * x)} {y1 + int(h * y)}")
         time.sleep(0.6)
 
     first, globe = (0.05, 0.28), (0.295, 0.95)  # the first letter of the first row, and the language key
     press(*first)
-    d.find("^q$", among=("text",))
+    d.find("q$", among=("text",))
     press(*globe)
     time.sleep(1)
     d.shot("arabic-keys")

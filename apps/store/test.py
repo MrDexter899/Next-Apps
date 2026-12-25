@@ -69,6 +69,7 @@ def main(d):
         d.show()
 
     def press(button, version):
+        if installed() == version: print("  the store updated it by itself to", version); return
         d.tap(button, wait=30)
         for _ in range(12):
             if installed() == version: print("  installed version", version); return
@@ -84,7 +85,7 @@ def main(d):
     # somebody who can change the files of the source, but has no key
     tiny(folder, 3, app_key); source(folder, thief)
     sync(); d.shot("stolen-source")
-    if d.has("^Update$", 5): raise AssertionError("the store believed a source that was signed with another key")
+    if d.has("^Update$", 5) or installed() != 2: raise AssertionError("the store believed a source that was signed with another key")
 
 
 def kept(d):
