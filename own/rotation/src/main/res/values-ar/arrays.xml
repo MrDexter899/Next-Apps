@@ -1,0 +1,48 @@
+<resources>
+    <string-array name="week_short">
+        <item>اتنين</item>
+        <item>تلات</item>
+        <item>أربع</item>
+        <item>خميس</item>
+        <item>جمعة</item>
+        <item>سبت</item>
+        <item>حد</item>
+    </string-array>
+    <string-array name="month_short">
+        <item>يناير</item>
+        <item>فبراير</item>
+        <item>مارس</item>
+        <item>أبريل</item>
+        <item>مايو</item>
+        <item>يونيو</item>
+        <item>يوليو</item>
+        <item>أغسطس</item>
+        <item>سبتمبر</item>
+        <item>أكتوبر</item>
+        <item>نوفمبر</item>
+        <item>ديسمبر</item>
+    </string-array>
+    <string-array name="week_grid">
+        <item>حد</item>
+        <item>اتنين</item>
+        <item>تلات</item>
+        <item>أربع</item>
+        <item>خميس</item>
+        <item>جمعة</item>
+        <item>سبت</item>
+    </string-array>
+    <string-array name="month_long">
+        <item>يناير</item>
+        <item>فبراير</item>
+        <item>مارس</item>
+        <item>أبريل</item>
+        <item>مايو</item>
+        <item>يونيو</item>
+        <item>يوليو</item>
+        <item>أغسطس</item>
+        <item>سبتمبر</item>
+        <item>أكتوبر</item>
+        <item>نوفمبر</item>
+        <item>ديسمبر</item>
+    </string-array>
+</resources>

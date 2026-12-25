@@ -1,0 +1,53 @@
+{
+ "id": "share",
+ "name": "Next Share",
+ "package": "nextapps.share",
+ "summary": "Sends files to devices on the same Wi-Fi. Works with LocalSend.",
+ "licence": "Apache-2.0",
+ "upstream": {
+  "repo": "localsend/localsend",
+  "name": "LocalSend",
+  "author": "Tien Do Nam",
+  "version": "1.19.1",
+  "tag": "v1.19.1",
+  "tagPattern": "v(\\d+\\.\\d+\\.\\d+)",
+  "commit": "e81861cbb444a423a86262b2731c917ba7ed2eaf"
+ },
+ "module": ":app",
+ "classpath": "releaseRuntimeClasspath",
+ "java": "21",
+ "gradleDir": "app/android",
+ "tools": [
+  "flutter"
+ ],
+ "apk": "outputs/flutter-apk/app-release.apk",
+ "before": "git -C . rev-parse HEAD; sh support/scripts/remove_proprietary_dependencies.sh; cd packages/localsend_isolates && rustup show",
+ "command": "cd app && flutter pub get && flutter build apk --release --target-platform \"$flutterPlatforms\"",
+ "images": [
+  "mipmap/ic_launcher*",
+  "drawable/ic_launcher*",
+  "drawable/banner"
+ ],
+ "symbols": [
+  "app/assets/img/logo-*.png"
+ ],
+ "dropPermissions": [
+  "android.permission.REQUEST_INSTALL_PACKAGES"
+ ],
+ "edits": [
+  {
+   "file": "app/android/app/src/main/AndroidManifest.xml",
+   "find": "android:label=\"LocalSend\"",
+   "to": "android:label=\"$label\"",
+   "count": 2
+  }
+ ],
+ "rename": {
+  "word": "LocalSend",
+  "keep": [
+   "^info$",
+   "^link$"
+  ],
+  "json": "app/assets/i18n/*.json"
+ }
+}

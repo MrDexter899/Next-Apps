@@ -1,0 +1,13 @@
+<resources>
+    <style name="Small">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">#C0D0D8</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+    <style name="Strong" parent="Small">
+        <item name="android:textColor">#F4F6F7</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+</resources>

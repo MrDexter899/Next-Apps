@@ -1,0 +1,21 @@
+<resources>
+    <string name="title">Weather</string>
+    <string name="widget_desc">The weather now and for five days</string>
+    <string name="city_hint">City name</string>
+    <string name="search">Search</string>
+    <string name="choose">Tap your city</string>
+    <string name="none_found">No city with this name. Try another spelling.</string>
+    <string name="failed">Could not reach the weather service. Check the internet and try again.</string>
+    <string name="waiting">One moment\u2026</string>
+    <string name="set_city">Tap to choose a city</string>
+    <string name="wind">Wind %1$d km/h %2$s %3$s</string>
+    <string name="humidity">Humidity %1$d%%</string>
+    <string name="updated">Updated %1$s</string>
+    <string name="add_widget">Add the widget to the home screen</string>
+    <string name="add_by_hand">Hold an empty place on the home screen, then Widgets, then Next Weather.</string>
+    <string name="credit">Weather data by Open-Meteo.com (CC BY 4.0). Only the name you search for and the city\'s place on the map are sent. No account, no phone location.</string>
+    <string name="about">About</string>
+    <string-array name="directions">
+        <item>N</item><item>NE</item><item>E</item><item>SE</item><item>S</item><item>SW</item><item>W</item><item>NW</item>
+    </string-array>
+</resources>

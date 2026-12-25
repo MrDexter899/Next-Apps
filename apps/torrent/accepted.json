@@ -1,0 +1,34 @@
+{
+ "permissions": [
+  "android.permission.ACCESS_NETWORK_STATE",
+  "android.permission.ACCESS_WIFI_STATE",
+  "android.permission.CHANGE_WIFI_STATE",
+  "android.permission.FOREGROUND_SERVICE",
+  "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+  "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+  "android.permission.INTERNET",
+  "android.permission.MANAGE_EXTERNAL_STORAGE",
+  "android.permission.POST_NOTIFICATIONS",
+  "android.permission.QUICKBOOT_POWERON",
+  "android.permission.READ_EXTERNAL_STORAGE",
+  "android.permission.RECEIVE_BOOT_COMPLETED",
+  "android.permission.SCHEDULE_EXACT_ALARM",
+  "android.permission.VIBRATE",
+  "android.permission.WAKE_LOCK",
+  "android.permission.WRITE_EXTERNAL_STORAGE",
+  "com.android.launcher.permission.INSTALL_SHORTCUT",
+  "nextapps.torrent.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+ ],
+ "services": [
+  "android.permission.BIND_JOB_SERVICE"
+ ],
+ "hosts": [
+  "android.googlesource.com",
+  "github.com",
+  "gitlab.com",
+  "search.yahoo.com",
+  "www.bittorrent.org",
+  "www.gnu.org",
+  "xmlns.ezrss.it"
+ ]
+}

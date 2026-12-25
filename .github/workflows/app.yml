@@ -1,0 +1,87 @@
+name: One app
+# Builds other people's code. No secret is ever passed to this workflow.
+on:
+  workflow_call:
+    inputs:
+      app: { type: string, required: true }
+      java: { type: string, default: "21" }
+      channel: { type: string, default: test }
+      tag: { type: string, default: "" }
+      commit: { type: string, default: "" }
+      strict: { type: boolean, default: true, description: "Fail when the report finds something new" }
+permissions: { contents: read }
+jobs:
+  build:
+    name: build ${{ inputs.app }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env: { APP: "${{ inputs.app }}", NEXT_CHANNEL: "${{ inputs.channel }}", TAG: "${{ inputs.tag }}", COMMIT: "${{ inputs.commit }}" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: "${{ inputs.java }}" }
+      - name: Make room
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL && df -h /
+      - name: Fetch the original and add the Next changes
+        run: tools/prepare.py "$APP" --channel "$NEXT_CHANNEL" --out work ${COMMIT:+--tag "$TAG" --commit "$COMMIT"}
+      - name: Which Flutter does the original want
+        id: flutter
+        run: if [ -f work/src/.fvmrc ]; then echo "version=$(jq -r .flutter work/src/.fvmrc)" >> "$GITHUB_OUTPUT"; fi
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        if: steps.flutter.outputs.version != ''
+        with: { flutter-version: "${{ steps.flutter.outputs.version }}" }
+      - name: Build
+        run: tools/build.sh work
+      - name: Report
+        env: { STRICT: "${{ inputs.strict }}" }
+        run: tools/report.py "$APP" work/app-unsigned.apk --libraries work/libraries.txt --json work/report.json --md work/report.md || code=$?; cat work/report.md >> "$GITHUB_STEP_SUMMARY"; if [ "$STRICT" = false ] && [ "${code:-0}" = 4 ]; then code=0; fi; exit ${code:-0}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ${{ inputs.app }}-${{ inputs.channel }}
+          retention-days: 32  # an approval may wait for 30 days
+          path: |
+            work/app-unsigned.apk
+            work/report.*
+            work/libraries.txt
+            work/app.json
+            work/does-not-fit.txt
+  device:
+    name: phone test ${{ inputs.app }}
+    needs: build
+    if: inputs.channel == 'test' && !cancelled() && needs.build.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env: { APP: "${{ inputs.app }}" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: "${{ inputs.app }}-test", path: work }
+      - name: Sign with a throwaway key
+        run: tools/sign_test.sh work/app-unsigned.apk work/app.apk
+      - name: Allow the emulator to use the processor
+        run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: ReactiveCircus/android-emulator-runner@c9c93e6ba9c4194322e114c40970d5983d9a07cc # v2.38.0
+        with:
+          api-level: 34
+          arch: x86_64
+          target: default
+          profile: pixel_3a
+          disk-size: 6000M
+          ram-size: 4096M
+          cores: 4
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          disable-animations: true
+          script: python3 tools/device_test.py "$APP" work/app.apk work/shots
+      - name: Small copies of the pictures, in the log
+        if: always()
+        run: pip install -q pillow && python3 tools/shots_to_log.py work/shots
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: "${{ inputs.app }}-shots", path: work/shots, retention-days: 14 }
+      # the file of the build step has no signature, so a phone refuses it
+      - run: mv work/app.apk "work/next-$APP-test.apk"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: "phone-next-${{ inputs.app }}-test", path: "work/next-${{ inputs.app }}-test.apk", retention-days: 30 }

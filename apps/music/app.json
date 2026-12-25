@@ -1,0 +1,58 @@
+{
+ "id": "music",
+ "name": "Next Music",
+ "package": "nextapps.music",
+ "summary": "Plays YouTube Music.",
+ "licence": "GPL-3.0",
+ "upstream": {
+  "repo": "MetrolistGroup/Metrolist",
+  "name": "Metrolist",
+  "author": "Metrolist Group",
+  "version": "14.2.0",
+  "tag": "v14.2.0",
+  "tagPattern": "v(\\d+\\.\\d+\\.\\d+)",
+  "commit": "837bf3e981fe672fa0f6a0a839017936b5235d6e",
+  "submodules": true
+ },
+ "module": ":androidApp",
+ "classpath": "fossReleaseRuntimeClasspath",
+ "task": ":androidApp:assembleFossRelease",
+ "apk": "outputs/apk/foss/release/",
+ "java": "25",
+ "images": [
+  "mipmap/ic_launcher*",
+  "drawable/ic_launcher*",
+  "drawable/app_icon_*",
+  "mipmap/tv_banner"
+ ],
+ "pictures": [
+  "shared/src/commonMain/composeResources/drawable/logo.png",
+  "shared/src/commonMain/composeResources/drawable/logo_foreground.xml"
+ ],
+ "placeholders": {
+  "appLabel": "$label"
+ },
+ "edits": [
+  {
+   "file": "shared/src/commonMain/composeResources/values/strings.xml",
+   "find": "<string name=\"app_name\" translatable=\"false\">Metrolist</string>",
+   "to": "<string name=\"app_name\" translatable=\"false\">$label</string>"
+  },
+  {
+   "why": "Sentry is not in this build, so its question and switch go too",
+   "file": "shared/src/commonMain/kotlin/com/metrolist/shared/utils/CrashReporting.kt",
+   "find": "Boolean = '+' !in appVersion",
+   "to": "Boolean = false"
+  }
+ ],
+ "rename": {
+  "word": "Metrolist",
+  "keep": [
+   "credits",
+   "discord",
+   "account_menu",
+   "classic_rec",
+   "crash"
+  ]
+ }
+}

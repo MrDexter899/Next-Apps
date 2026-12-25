@@ -1,0 +1,20 @@
+<resources>
+    <string name="title">Websites</string>
+    <string name="intro">Each site lives in its own box and cannot see the others. Trackers are blocked. Links to other places open in your browser.</string>
+    <string name="add">Add a site</string>
+    <string name="name">Name</string>
+    <string name="address">Address, for example example.com</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="bad_address">This address does not look right.</string>
+    <string name="full">There is room for ten sites. Remove one first.</string>
+    <string name="clear">Sign out and erase its data</string>
+    <string name="remove">Remove this site and its data</string>
+    <string name="more">Options for %1$s</string>
+    <string name="blocked">Trackers blocked: %1$d</string>
+    <string name="reload">Reload</string>
+    <string name="home">Start page</string>
+    <string name="left">This page wanted to open %s here. It was stopped.</string>
+    <string name="failed">The page did not open. Check the internet.</string>
+    <string name="about">About</string>
+</resources>

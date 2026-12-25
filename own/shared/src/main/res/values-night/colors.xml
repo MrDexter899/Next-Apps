@@ -1,0 +1,9 @@
+<resources>
+    <color name="page">#0A161C</color>
+    <color name="card">#12262F</color>
+    <color name="ink">#F4F6F7</color>
+    <color name="dim">#94A6AF</color>
+    <color name="accent">#FF9166</color>
+    <color name="hairline">#223A45</color>
+    <color name="on_accent">#0C222C</color>
+</resources>

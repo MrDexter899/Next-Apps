@@ -1,0 +1,15 @@
+{
+ "id": "mifi",
+ "name": "Next MiFi",
+ "package": "nextapps.mifi",
+ "summary": "Shows a TP-Link pocket router or a Huawei HiLink router: data, messages, devices, battery, restart.",
+ "licence": "GPL-3.0",
+ "credit": "The protocols follow tplink-m7200 (MIT) and huawei-lte-api (LGPL-3.0).",
+ "own": true,
+ "module": ":mifi",
+ "classpath": "releaseRuntimeClasspath",
+ "task": ":mifi:testReleaseUnitTest :mifi:assembleRelease",
+ "apk": "mifi/build/outputs/apk/release/",
+ "java": "21",
+ "revision": 0
+}

@@ -1,0 +1,55 @@
+{
+ "id": "down",
+ "name": "Next Down",
+ "package": "nextapps.down",
+ "summary": "Downloads video and sound from many sites.",
+ "licence": "GPL-3.0",
+ "upstream": {
+  "repo": "deniscerri/ytdlnis",
+  "name": "YTDLnis",
+  "author": "Denis Çerri",
+  "version": "1.9.1.1",
+  "tag": "v1.9.1.1",
+  "tagPattern": "v(\\d+\\.\\d+\\.\\d+(?:\\.\\d+)?)",
+  "commit": "2bec7edf34801c4a633223023a229c2ad591776d"
+ },
+ "module": ":app",
+ "classpath": "fossReleaseRuntimeClasspath",
+ "task": ":app:assembleFossRelease",
+ "apk": "outputs/apk/foss/release/",
+ "java": "21",
+ "codeStep": 1,
+ "images": [
+  "mipmap/ic_launcher*",
+  "drawable/ic_launcher*",
+  "drawable/ic_app_icon"
+ ],
+ "edits": [
+  {
+   "file": "app/src/main/java/com/deniscerri/ytdl/util/FileUtil.kt",
+   "find": "absolutePath + File.separator + \"YTDLnis\"",
+   "to": "absolutePath + File.separator + \"Next Down\""
+  },
+  {
+   "file": "app/src/main/AndroidManifest.xml",
+   "find": "android:label=\"YTDLnis\"",
+   "to": "android:label=\"$label\""
+  }
+ ],
+ "palette": [
+  {
+   "file": "app/src/main/res/values/colors.xml",
+   "name": "blue_md_theme_light_{}",
+   "tone": "light"
+  },
+  {
+   "file": "app/src/main/res/values/colors.xml",
+   "name": "blue_md_theme_dark_{}",
+   "tone": "dark"
+  }
+ ],
+ "before": "touch local.properties",
+ "rename": {
+  "word": "YTDLnis"
+ }
+}

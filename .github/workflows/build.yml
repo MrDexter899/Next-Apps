@@ -1,0 +1,29 @@
+name: Build and test
+on:
+  push:
+    branches: ["claude/**"]
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+    inputs:
+      apps: { description: "App names with commas, or all", required: true, default: rotation }
+permissions: { contents: read }
+concurrency: { group: "build-${{ github.sha }}", cancel-in-progress: false }
+jobs:
+  pick:
+    runs-on: ubuntu-latest
+    outputs: { matrix: "${{ steps.p.outputs.matrix }}", any: "${{ steps.p.outputs.any }}" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0, persist-credentials: false }
+      - run: python3 tests/test_machine.py
+      - id: p
+        env: { ASKED: "${{ inputs.apps }}", MESSAGE: "${{ github.event.head_commit.message }}", BEFORE: "${{ github.event.before }}" }
+        run: python3 tools/pick_apps.py
+  app:
+    needs: pick
+    if: needs.pick.outputs.any == 'true'
+    strategy:
+      fail-fast: false
+      matrix: { include: "${{ fromJSON(needs.pick.outputs.matrix) }}" }
+    uses: ./.github/workflows/app.yml
+    with: { app: "${{ matrix.app }}", java: "${{ matrix.java }}" }

@@ -1,0 +1,24 @@
+{
+ "permissions": [
+  "android.permission.READ_CONTACTS",
+  "android.permission.READ_USER_DICTIONARY",
+  "android.permission.RECEIVE_BOOT_COMPLETED",
+  "android.permission.VIBRATE",
+  "android.permission.WRITE_USER_DICTIONARY",
+  "nextapps.keyboard.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+ ],
+ "services": [
+  "android.permission.BIND_INPUT_METHOD",
+  "android.permission.BIND_TEXT_SERVICE"
+ ],
+ "hosts": [
+  "android.googlesource.com",
+  "codeberg.org",
+  "github.com",
+  "khiproteam.github.io",
+  "makertube.net",
+  "mike-fabian.github.io",
+  "nlnet.nl",
+  "youtu.be"
+ ]
+}

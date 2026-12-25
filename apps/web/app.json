@@ -1,0 +1,15 @@
+{
+ "id": "web",
+ "name": "Next Web",
+ "package": "nextapps.web",
+ "summary": "Opens websites, each in its own box, with trackers blocked.",
+ "licence": "GPL-3.0",
+ "credit": "The tracker list comes from EasyList and EasyPrivacy (GPL-3.0).",
+ "own": true,
+ "module": ":web",
+ "classpath": "releaseRuntimeClasspath",
+ "task": ":web:testReleaseUnitTest :web:assembleRelease",
+ "apk": "web/build/outputs/apk/release/",
+ "java": "21",
+ "revision": 0
+}

@@ -1,0 +1,45 @@
+// Puts the Next name, package id, icon and About page on top of an original project,
+// from the outside, so the original's own files stay almost untouched.
+def file = System.getenv('NEXT_CONFIG')
+if (file) {
+    def cfg = new groovy.json.JsonSlurper().parse(new File(file))
+    gradle.beforeProject { p ->
+        if (p.path != cfg.module) return
+        p.plugins.withId('com.android.application') {
+            def components = p.extensions.getByName('androidComponents')
+            components.finalizeDsl({ android ->
+                android.defaultConfig.applicationId = cfg.package
+                if (android.defaultConfig.versionCode != null) {
+                    android.defaultConfig.versionCode = android.defaultConfig.versionCode * (cfg.codeStep as int) + (cfg.revision as int)
+                }
+                android.productFlavors.each { it.applicationId = null; it.applicationIdSuffix = null }
+                def release = android.buildTypes.getByName('release')
+                release.applicationIdSuffix = null
+                release.signingConfig = null
+                android.splits.abi.enable = false
+                android.defaultConfig.ndk.abiFilters.clear()
+                android.defaultConfig.ndk.abiFilters.addAll(cfg.abis)
+                android.productFlavors.each { it.ndk.abiFilters.clear() }
+                release.ndk.abiFilters.clear()
+                cfg.placeholders.each { k, v -> release.manifestPlaceholders[k] = v }
+                android.dependenciesInfo.includeInApk = false
+                android.lint.checkReleaseBuilds = false
+                if (cfg.overlay) {
+                    def set = android.sourceSets.getByName('release')
+                    set.res.srcDir(cfg.overlay + '/res')
+                    set.java.srcDir(cfg.overlay + '/java')
+                    set.manifest.srcFile(cfg.overlay + '/AndroidManifest.xml')
+                }
+            } as org.gradle.api.Action)
+            // The list of libraries inside the app: shrinking renames classes, but not this list.
+            p.tasks.register('nextLibraries') { task ->
+                task.notCompatibleWithConfigurationCache('reads the dependency graph')
+                task.doLast {
+                    def names = p.configurations.getByName(cfg.classpath).incoming.resolutionResult.allComponents
+                        .collect { it.moduleVersion?.toString() }.findAll { it }.unique().sort()
+                    new File(new File(file).parentFile, 'libraries.txt').text = names.join('\n') + '\n'
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,34 @@
+name: Renew the store's source
+# Makes the signed list of apps and puts it on GitHub Pages. Does nothing until the owner opens the store.
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+concurrency: { group: publish, cancel-in-progress: false }
+jobs:
+  source:
+    if: github.ref == 'refs/heads/main' && vars.NEXT_STORE_OPEN == 'yes'
+    runs-on: ubuntu-latest
+    environment: release
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: tools/collect.sh apks
+      - name: Make and sign the list
+        env: { KEYSTORE: "${{ secrets.INDEX_KEYSTORE }}", NEXT_INDEX_PASSWORD: "${{ secrets.INDEX_PASSWORD }}" }
+        run: |
+          dir=$(mktemp -d)
+          (umask 077; base64 -d <<< "$KEYSTORE" > "$dir/index.p12")
+          NEXT_INDEX_KEYSTORE="$dir/index.p12" python3 tools/source.py apks site/fdroid/repo --address "https://mrdexter899.github.io/Next-Apps/fdroid/repo"
+          got=$(keytool -printcert -jarfile site/fdroid/repo/index-v1.jar | sed -n 's/.*SHA256: //p' | head -1 | tr -d ':[:space:]')
+          [ "$got" = "$(tr -d '[:space:]' < trust/source-fingerprint.txt)" ] || { echo "signed with an unexpected key"; exit 1; }
+          cp docs/site.html site/index.html
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with: { path: site }
+  pages:
+    needs: source
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
+    steps:
+      - id: d
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

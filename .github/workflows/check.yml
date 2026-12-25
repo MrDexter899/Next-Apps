@@ -1,0 +1,33 @@
+name: Look for new versions
+# Every day: is there a new version of an original? Each find gets its own run of "Update one app".
+on:
+  schedule: [{ cron: "23 3 * * *" }]
+  workflow_dispatch:
+    inputs:
+      only: { description: "One app name, or empty for all", required: false, default: "" }
+permissions: { contents: read, issues: write, actions: write }
+concurrency: { group: check }
+jobs:
+  look:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: GitHub stops daily jobs after 60 quiet days, unless they are switched on again
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/check.yml/enable"
+      - name: Look
+        if: vars.NEXT_STORE_OPEN == 'yes'
+        env: { ONLY: "${{ inputs.only }}" }
+        run: python3 tools/check_updates.py > todo.json && cat todo.json
+      - name: Remember when each version was first seen
+        if: vars.NEXT_STORE_OPEN == 'yes'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: seen, path: seen.json, retention-days: 90 }
+      - name: Start one run for each find
+        if: vars.NEXT_STORE_OPEN == 'yes'
+        run: |
+          jq -c '.[]' todo.json | while read -r one; do
+            jq -n --argjson i "$one" '{ref: "main", inputs: $i}' | gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/update.yml/dispatches" --input -
+          done

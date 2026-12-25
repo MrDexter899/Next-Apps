@@ -1,0 +1,15 @@
+{
+ "id": "weather",
+ "name": "Next Weather",
+ "package": "nextapps.weather",
+ "summary": "The weather now and for five days, in a widget.",
+ "licence": "GPL-3.0",
+ "credit": "Weather data by Open-Meteo.com, CC BY 4.0.",
+ "own": true,
+ "module": ":weather",
+ "classpath": "releaseRuntimeClasspath",
+ "task": ":weather:testReleaseUnitTest :weather:assembleRelease",
+ "apk": "weather/build/outputs/apk/release/",
+ "java": "21",
+ "revision": 0
+}

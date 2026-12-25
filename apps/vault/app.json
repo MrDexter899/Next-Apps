@@ -1,0 +1,54 @@
+{
+ "id": "vault",
+ "name": "Next Vault",
+ "package": "nextapps.vault",
+ "summary": "Keeps passwords in a KeePass file on the phone. No internet.",
+ "licence": "GPL-3.0",
+ "upstream": {
+  "repo": "Kunzisoft/KeePassDX",
+  "name": "KeePassDX",
+  "author": "Jeremy Jamet / Kunzisoft",
+  "version": "4.6.3",
+  "tag": "4.6.3",
+  "tagPattern": "(\\d+\\.\\d+\\.\\d+)",
+  "commit": "e0500775e1d32b6deced41e5e3bb2ea4738b77c9"
+ },
+ "noInternet": true,
+ "hold": "always",
+ "key": "vault",
+ "module": ":app",
+ "classpath": "libreReleaseRuntimeClasspath",
+ "task": ":app:assembleLibreRelease",
+ "apk": "app/build/outputs/apk/libre/release/",
+ "java": "21",
+ "images": [
+  "mipmap/ic_launcher*",
+  "drawable/ic_launcher*",
+  "drawable/keepassdx_logo"
+ ],
+ "strings": {
+  "app_name": "$label",
+  "app_name_part1": "Next",
+  "app_name_part2": " Vault",
+  "app_name_part3": ""
+ },
+ "palette": [
+  {
+   "file": "app/src/main/res/values/colors.xml",
+   "name": "forest_theme_light_{}",
+   "tone": "light"
+  },
+  {
+   "file": "app/src/main/res/values/colors.xml",
+   "name": "forest_theme_night_{}",
+   "tone": "dark"
+  }
+ ],
+ "rename": {
+  "word": "KeePassDX",
+  "keep": [
+   "^database_default_name$",
+   "html_about"
+  ]
+ }
+}

@@ -1,0 +1,37 @@
+<resources>
+    <string name="title">My router</string>
+    <string name="address">Router address</string>
+    <string name="password">Router password (the one for its settings page)</string>
+    <string name="connect">Connect</string>
+    <string name="privacy">The password is kept encrypted on this phone. The app only talks to the router, over your own Wi-Fi.</string>
+    <string name="waiting">One moment\u2026</string>
+    <string name="no_wifi">Connect the phone to the router\'s Wi-Fi first.</string>
+    <string name="wrong_password">The router refused the password. After a few wrong tries it may lock itself for some minutes.</string>
+    <string name="other_router">For your safety the saved password was not sent: this is another kind of router, or one that takes passwords in the open. If this is your own Wi-Fi, type the password.</string>
+    <string name="unknown">This does not look like a router the app knows (TP-Link M7xxx or Huawei with the HiLink page).</string>
+    <string name="not_local">This is not an address inside your own network.</string>
+    <string name="failed">The router did not answer. (%1$s)</string>
+    <string name="data">Data used</string>
+    <string name="today">Today</string>
+    <string name="total">Total</string>
+    <string name="month">This month</string>
+    <string name="session">Since it connected</string>
+    <string name="battery">Battery</string>
+    <string name="charging">%1$d%%, charging</string>
+    <string name="percent">%1$d%%</string>
+    <string name="devices">Connected devices (%1$d)</string>
+    <string name="messages">Messages</string>
+    <string name="no_messages">No messages</string>
+    <string name="write">Write a message</string>
+    <string name="to">Phone number</string>
+    <string name="text">Message</string>
+    <string name="send">Send</string>
+    <string name="sent">Sent to the router</string>
+    <string name="refresh">Refresh</string>
+    <string name="restart">Restart the router</string>
+    <string name="restart_sure">Restart the router? The internet stops for a minute or two.</string>
+    <string name="restarting">The router is restarting</string>
+    <string name="cancel">Cancel</string>
+    <string name="forget">Use another router</string>
+    <string name="about">About</string>
+</resources>

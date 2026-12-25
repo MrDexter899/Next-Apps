@@ -1,0 +1,43 @@
+{
+ "permissions": [
+  "android.permission.ACCESS_LOCAL_NETWORK",
+  "android.permission.ACCESS_MEDIA_LOCATION",
+  "android.permission.ACCESS_NETWORK_STATE",
+  "android.permission.ACCESS_WIFI_STATE",
+  "android.permission.BIND_QUICK_SETTINGS_TILE",
+  "android.permission.FOREGROUND_SERVICE",
+  "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+  "android.permission.INTERNET",
+  "android.permission.POST_NOTIFICATIONS",
+  "android.permission.QUERY_ALL_PACKAGES",
+  "android.permission.READ_EXTERNAL_STORAGE",
+  "android.permission.READ_MEDIA_IMAGES",
+  "android.permission.READ_MEDIA_VIDEO",
+  "android.permission.RECEIVE_BOOT_COMPLETED",
+  "android.permission.WAKE_LOCK",
+  "android.permission.WRITE_EXTERNAL_STORAGE",
+  "nextapps.share.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+ ],
+ "services": [
+  "android.permission.BIND_CHOOSER_TARGET_SERVICE",
+  "android.permission.BIND_QUICK_SETTINGS_TILE"
+ ],
+ "hosts": [
+  "android.googlesource.com",
+  "aomedia.org",
+  "api.flutter.dev",
+  "codeberg.org",
+  "dartbug.com",
+  "dashif.org",
+  "developer.apple.com",
+  "docs.flutter.dev",
+  "docs.rs",
+  "g.co",
+  "github.com",
+  "llvm.googlesource.com",
+  "localsend.org",
+  "pub.dev",
+  "www.apple.com",
+  "www.unicode.org"
+ ]
+}
