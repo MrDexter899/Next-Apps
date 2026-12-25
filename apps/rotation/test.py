@@ -7,14 +7,12 @@ def main(d):
     d.find("Report")
     d.shot("settings")
     # change one day by hand: today becomes Vacation, for this day only
-    d.swipe_up()
-    d.tap("Change a day$")
+    d.tap(d.scroll_to("Change a day$"))
     d.tap("^OK$")
     d.tap("^Vacation$", among=("text",))
     d.tap("Only this day")
-    d.find("this day only")
-    d.swipe_up()
-    d.tap("Add the widget")
+    d.scroll_to("this day only")
+    d.tap(d.scroll_to("Add the widget"))
     d.tap("Add automatically|Add to home screen|^Add$")
     d.key("KEYCODE_HOME")
     d.find("^Sun$")
@@ -22,8 +20,7 @@ def main(d):
 
 
 def kept(d):
-    d.swipe_up()
-    d.find("this day only")
+    d.scroll_to("this day only")
 
 
 def arabic(d):

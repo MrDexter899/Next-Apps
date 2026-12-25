@@ -1,0 +1,19 @@
+<resources>
+    <string name="title">المواقع</string>
+    <string name="intro">كل موقع عايش في علبة لوحده وميشوفش الباقي. المتتبعات متقفلة. واللينكات اللي بره الموقع بتفتح في المتصفح بتاعك.</string>
+    <string name="add">ضيف موقع</string>
+    <string name="name">الاسم</string>
+    <string name="address">العنوان، زي example.com</string>
+    <string name="save">احفظ</string>
+    <string name="cancel">إلغاء</string>
+    <string name="bad_address">العنوان ده شكله غلط.</string>
+    <string name="full">فيه مكان لعشر مواقع. شيل واحد الأول.</string>
+    <string name="clear">اخرج من الحساب وامسح بياناته</string>
+    <string name="remove">شيل الموقع ده وبياناته</string>
+    <string name="more">اختيارات %1$s</string>
+    <string name="blocked">متتبعات اتقفلت: %1$d</string>
+    <string name="reload">حمّل تاني</string>
+    <string name="home">أول صفحة</string>
+    <string name="failed">الصفحة مفتحتش. اتأكد من النت.</string>
+    <string name="about">عن التطبيق</string>
+</resources>

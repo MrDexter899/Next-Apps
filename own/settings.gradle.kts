@@ -6,4 +6,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "next-own"
-include(":rotation")
+include(":rotation", ":weather", ":mifi", ":web", ":shared")

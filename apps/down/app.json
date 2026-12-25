@@ -41,5 +41,6 @@
    "name": "blue_md_theme_dark_{}",
    "tone": "dark"
   }
- ]
+ ],
+ "before": "touch local.properties"
 }

@@ -1,0 +1,5 @@
+{
+ "permissions": ["android.permission.RECEIVE_BOOT_COMPLETED"],
+ "services": [],
+ "hosts": ["github.com"]
+}

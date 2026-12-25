@@ -1,0 +1,21 @@
+<resources>
+    <string name="title">الطقس</string>
+    <string name="widget_desc">الطقس دلوقتي وخمس أيام</string>
+    <string name="city_hint">اسم المدينة</string>
+    <string name="search">بحث</string>
+    <string name="choose">اضغط على مدينتك</string>
+    <string name="none_found">مفيش مدينة بالاسم ده. جرب تكتبه بشكل تاني.</string>
+    <string name="failed">مقدرتش أوصل لخدمة الطقس. اتأكد من النت وجرب تاني.</string>
+    <string name="waiting">ثانية واحدة\u2026</string>
+    <string name="set_city">اضغط واختار المدينة</string>
+    <string name="wind">الرياح %1$d كم/س %2$s %3$s</string>
+    <string name="humidity">الرطوبة %1$d%%</string>
+    <string name="updated">آخر تحديث %1$s</string>
+    <string name="add_widget">حط الويدجت على الشاشة الرئيسية</string>
+    <string name="add_by_hand">اضغط مطولًا على مكان فاضي في الشاشة الرئيسية، بعدها الأدوات، بعدها Next Weather.</string>
+    <string name="credit">بيانات الطقس من Open-Meteo.com (CC BY 4.0). اللي بيتبعت هو الاسم اللي بتبحث عنه ومكان المدينة على الخريطة بس. من غير حساب ومن غير موقع الموبايل.</string>
+    <string name="about">عن التطبيق</string>
+    <string-array name="directions">
+        <item>شمال</item><item>شمال شرق</item><item>شرق</item><item>جنوب شرق</item><item>جنوب</item><item>جنوب غرب</item><item>غرب</item><item>شمال غرب</item>
+    </string-array>
+</resources>

@@ -1,0 +1,36 @@
+<resources>
+    <string name="title">الراوتر</string>
+    <string name="address">عنوان الراوتر</string>
+    <string name="password">باسورد الراوتر (بتاع صفحة الإعدادات)</string>
+    <string name="connect">اتصل</string>
+    <string name="privacy">الباسورد محفوظ متشفر على الموبايل ده. والتطبيق بيكلم الراوتر بس، على الواي فاي بتاعك.</string>
+    <string name="waiting">ثانية واحدة\u2026</string>
+    <string name="no_wifi">وصّل الموبايل بواي فاي الراوتر الأول.</string>
+    <string name="wrong_password">الراوتر رفض الباسورد. بعد كام محاولة غلط ممكن يقفل نفسه كام دقيقة.</string>
+    <string name="unknown">ده مش راوتر التطبيق يعرفه (TP-Link M7xxx أو Huawei بصفحة HiLink).</string>
+    <string name="not_local">العنوان ده مش جوه شبكتك.</string>
+    <string name="failed">الراوتر مردش. (%1$s)</string>
+    <string name="data">استهلاك النت</string>
+    <string name="today">النهارده</string>
+    <string name="total">الإجمالي</string>
+    <string name="month">الشهر ده</string>
+    <string name="session">من ساعة ما اتصل</string>
+    <string name="battery">البطارية</string>
+    <string name="charging">%1$d%%، بيشحن</string>
+    <string name="percent">%1$d%%</string>
+    <string name="devices">الأجهزة المتصلة (%1$d)</string>
+    <string name="messages">الرسايل</string>
+    <string name="no_messages">مفيش رسايل</string>
+    <string name="write">اكتب رسالة</string>
+    <string name="to">رقم التليفون</string>
+    <string name="text">الرسالة</string>
+    <string name="send">ابعت</string>
+    <string name="sent">اتبعتت للراوتر</string>
+    <string name="refresh">تحديث</string>
+    <string name="restart">أعد تشغيل الراوتر</string>
+    <string name="restart_sure">تعيد تشغيل الراوتر؟ النت هيقف دقيقة أو اتنين.</string>
+    <string name="restarting">الراوتر بيعيد التشغيل</string>
+    <string name="cancel">إلغاء</string>
+    <string name="forget">راوتر تاني</string>
+    <string name="about">عن التطبيق</string>
+</resources>

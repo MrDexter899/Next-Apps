@@ -1,0 +1,24 @@
+{
+ "permissions": [
+  "android.permission.CAMERA",
+  "android.permission.RECEIVE_BOOT_COMPLETED",
+  "android.permission.USE_BIOMETRIC",
+  "android.permission.USE_FINGERPRINT",
+  "android.permission.VIBRATE",
+  "nextapps.auth.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+ ],
+ "services": [
+  "android.permission.BIND_QUICK_SETTINGS_TILE"
+ ],
+ "hosts": [
+  "aegis-icons.github.io",
+  "alexbakker.me",
+  "android.googlesource.com",
+  "beem.dev",
+  "fsf.org",
+  "github.com",
+  "mikepenz.com",
+  "play.google.com",
+  "www.gnu.org"
+ ]
+}

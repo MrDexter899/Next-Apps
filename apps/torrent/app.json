@@ -95,6 +95,11 @@
    "file": "app/src/main/java/org/proninyaroslav/libretorrent/ui/errorreport/ErrorReportDialog.java",
    "find": "import java.io.IOException;\n",
    "to": ""
+  },
+  {
+   "file": "app/src/release/res/values/app_name.xml",
+   "find": "    <string name=\"app_name\" translatable=\"false\">LibreTorrent</string>\n",
+   "to": ""
   }
  ],
  "palette": [

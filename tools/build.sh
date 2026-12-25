@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # build.sh <prepared dir>   ->   <prepared dir>/app-unsigned.apk
 # Runs other people's code, so it must never be started with a key in reach.
-set -euo pipefail
+set -euo pipefail; shopt -s extglob
 work=$(realpath "$1"); here=$(cd "$(dirname "$0")" && pwd)
 export NEXT_CONFIG="$work/config.json"
 export GRADLE_USER_HOME="${GRADLE_USER_HOME:-$HOME/.gradle}"
@@ -17,7 +17,7 @@ else
   chmod +x gradlew
   ./gradlew --no-daemon --stacktrace $(get task)
 fi
-libs="$(get module):nextLibraries"
+libs="$(get module):nextLibraries"; libs=":${libs##+(:)}"
 gradle_dir=$(get gradleDir)
 (cd "${gradle_dir:-.}" && ./gradlew --no-daemon --no-configuration-cache -q "$libs")
 test -s "$work/libraries.txt"

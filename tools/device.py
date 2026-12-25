@@ -87,6 +87,14 @@ class Device:
         self.sh("input swipe 500 1500 500 600 300")
         time.sleep(1)
 
+    def scroll_to(self, pattern, tries=8, among=None):
+        for _ in range(tries):
+            n = self.has(pattern) if among is None else None
+            if n and int(re.findall(r"\d+", n["bounds"])[3]) > int(re.findall(r"\d+", n["bounds"])[1]):
+                return n
+            self.swipe_up()
+        return self.find(pattern, 2, among)
+
     def language(self, tag):
         self.sh(f"cmd locale set-app-locales {self.package} --locales {tag}")
         self.sh(f"am force-stop {self.package}")
