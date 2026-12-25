@@ -45,9 +45,6 @@
    "to": "Boolean = false"
   }
  ],
- "sharedAuthorities": [
-  "androidx.car.app.connection"
- ],
  "rename": {
   "word": "Metrolist",
   "keep": [

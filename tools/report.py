@@ -82,10 +82,14 @@ def manifest(tree):
     """Reads the manifest the way Android does: by tag and by the number of each attribute, never by a tool's summary.
 
     Returns (permissions, special access, authorities, debuggable, odd). Odd things have no honest reason, so they stop the app."""
-    elements, odd = [], []
+    elements, odd, asks = [], [], None
     for line in tree.splitlines():
-        if m := re.match(r"\s*E: (\S+)", line):
-            elements.append((m[1].split(":")[-1], {}))
+        if m := re.match(r"(\s*)E: (\S+)", line):
+            tag, depth = m[2].split(":")[-1], len(m[1])
+            if asks is not None and depth <= asks: asks = None
+            # inside <queries> an app only names the apps it wants to see
+            elements.append(("queries/" + tag if asks is not None else tag, {}))
+            if tag == "queries": asks = depth
         elif elements and (m := re.match(r"\s*A: [^\s=]*\(0x([0-9a-f]{8})\)=(.*)", line)):
             quoted = re.match(r'"(.*?)"(?: \(Raw:|$)', m[2])
             elements[-1][1].setdefault(m[1], quoted[1] if quoted else "=" + m[2].split(" ")[0])
@@ -106,7 +110,7 @@ def manifest(tree):
                 odd.append(f"a hidden guard on a {tag}")
             if key == PERMISSION and guard.startswith("android.permission.BIND_"):
                 services.add(guard)
-        authorities.update(a for a in values.get(AUTHORITIES, "").split(";") if a and not a.startswith("="))
+        if not tag.startswith("queries/"): authorities.update(a for a in values.get(AUTHORITIES, "").split(";") if a and not a.startswith("="))
     return sorted(permissions), sorted(services), sorted(authorities), debuggable, sorted(set(odd))
 
 
@@ -148,7 +152,7 @@ def compare(cfg, rep, accepted):
     broken += rep.get("odd", [])
     if rep["debuggable"]:
         broken.append("the app is debuggable")
-    foreign = [a for a in rep["authorities"] if not a.startswith(cfg["package"]) and a not in cfg.get("sharedAuthorities", [])]
+    foreign = [a for a in rep["authorities"] if not a.startswith(cfg["package"])]
     if foreign:
         broken.append("uses an id of the original app, so both cannot be installed: " + ", ".join(foreign))
     for key, word in (("permissions", "new permission"), ("services", "new special access"), ("hosts", "new address"), ):

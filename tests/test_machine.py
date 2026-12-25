@@ -61,6 +61,11 @@ class Manifest(unittest.TestCase):
         self.assertIn("android.permission.INTERNET", perms); self.assertTrue(odd)
         self.assertEqual(judge(odd=odd)[0], "stop")
 
+    def test_asking_to_see_an_app_is_not_taking_its_id(self):
+        auth = 'authorities(0x01010018)="car.app" (Raw: "car.app")'
+        self.assertEqual(report.manifest(tree("  E: queries (line=1)", "    E: provider (line=2)", "  " + A + auth))[2], [])
+        self.assertEqual(report.manifest(tree("  E: queries (line=1)", "    E: package (line=2)", "  E: application (line=3)", "    E: provider (line=4)", "  " + A + auth))[2], ["car.app"])
+
     def test_references_do_not_hide_anything(self):
         self.assertTrue(report.manifest(tree("  E: application (line=1)", A + "debuggable(0x0101000f)=@0x7f010000"))[3])
         self.assertTrue(report.manifest(tree("  E: service (line=1)", A + "permission(0x01010006)=@0x7f020000"))[4])

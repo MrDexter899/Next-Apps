@@ -1,4 +1,4 @@
-import time
+import re, time
 
 
 def main(d):
@@ -20,7 +20,8 @@ def main(d):
     # reading the screen pauses every accessibility service, this one too, so from here on only pictures and window lists
     start = d.find("button_start|^Start$")
     time.sleep(6)
-    d.tap(start)
+    x1, y1, x2, y2 = map(int, re.findall(r"\d+", start["bounds"]))
+    d.sh(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")  # not d.tap: that one reads the screen afterwards
     time.sleep(8)
     d.shot("floating-buttons")
     windows = [l.strip() for l in d.sh("dumpsys window windows").splitlines() if "Window #" in l and d.package in l or "ty=ACCESSIBILITY_OVERLAY" in l]
